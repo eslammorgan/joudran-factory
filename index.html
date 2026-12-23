@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>مصنع جدران</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#eef2f6;color:#14233b;font-size:16px}
+header{background:#14305a;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:19px;margin:0}main{max-width:720px;margin:0 auto;padding:12px}
+input,select,textarea,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #c3cedc;width:100%;background:#fff;color:inherit}
+button{cursor:pointer;background:#1d5fa8;color:#fff;border:0;font-weight:600}button.ghost{background:transparent;border:1px solid #fff;width:auto;padding:6px 12px}
+.card{background:#fff;border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 1px 3px #0002}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+.top{display:flex;justify-content:space-between;gap:8px}.tag{border-radius:99px;padding:2px 10px;font-size:13px;background:#dce7f5;white-space:nowrap}
+.custom{background:#ffe7bf}.muted{color:#5a6b82;font-size:13px}.err{color:#b3261e}
+.done{opacity:.65}[hidden]{display:none!important}label{font-size:13px;color:#5a6b82}
+</style></head>
+<body>
+<header><h1>مصنع جدران</h1><button id="out" class="ghost" hidden>خروج</button></header>
+<main>
+<form id="login" class="card" hidden>
+  <p><input id="email" type="email" placeholder="الإيميل" autocomplete="username" required></p>
+  <p><input id="pass" type="password" placeholder="الباسورد" autocomplete="current-password" required></p>
+  <button>دخول</button><p id="lerr" class="err"></p>
+</form>
+<section id="app" hidden>
+  <div class="row"><select id="filter">
+    <option value="open">الطلبات المفتوحة</option><option value="all">كل الطلبات</option><option value="done">المنتهية</option></select>
+    <input id="q" placeholder="بحث بالاسم أو الرقم أو الكود"></div>
+  <details class="card"><summary>+ تسجيل طلب يدوي</summary>
+    <form id="add">
+      <p><input name="customer_name" placeholder="اسم العميل" required></p>
+      <p><input name="customer_phone" placeholder="رقم العميل" inputmode="tel" required></p>
+      <div class="row"><select name="order_type"><option value="stock">من المخزن</option><option value="custom">طلب مخصوص</option></select>
+      <input name="product_code" placeholder="كود المنتج (J-..)"><input name="qty" type="number" min="1" value="1"></div>
+      <p><textarea name="details" placeholder="التفاصيل: مقاس، لون، تصميم"></textarea></p>
+      <button>حفظ</button>
+    </form></details>
+  <p id="msg" class="err"></p><div id="list"></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script>
+const sb = supabase.createClient('https://dpbljvtvrxwgxwkhdxfg.supabase.co','sb_publishable_PXo-QARZRC7RmHAb5URh9Q_xo0up3BP');
+const $ = id => document.getElementById(id);
+const ST = {new:'جديد',from_stock:'طلع من المخزن',in_work:'شغال عليه',made:'اتعمل',shipped:'اتشحن',delivered:'اتسلم',cancelled:'اتلغى'};
+const NEXT = {stock:{new:['from_stock'],from_stock:['shipped'],shipped:['delivered']},
+              custom:{new:['in_work'],in_work:['made'],made:['shipped'],shipped:['delivered']}};
+let rows = [];
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const date = d => new Date(d).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Cairo'});
+async function load(){
+  const {data,error} = await sb.from('factory_orders').select('*').order('created_at',{ascending:false}).limit(500);
+  if (error) { $('msg').textContent = 'تعذر تحميل الطلبات: ' + error.message; return; }
+  rows = data; $('msg').textContent = ''; draw();
+}
+function draw(){
+  const f = $('filter').value, q = $('q').value.trim().toLowerCase();
+  const list = rows.filter(r => { const done = r.status==='delivered'||r.status==='cancelled';
+    return (f==='all' || (f==='done')===done) && (!q || [r.code,r.customer_name,r.customer_phone,r.product_code].join(' ').toLowerCase().includes(q)); });
+  $('list').replaceChildren(...list.map(card));
+  if (!list.length) $('list').append(el('p','muted','مفيش طلبات.'));
+}
+function card(r){
+  const c = el('article','card' + (r.status==='delivered'||r.status==='cancelled'?' done':''));
+  const top = el('div','top'); top.append(el('b',null,r.code+' — '+r.customer_name), el('span','tag',ST[r.status]));
+  const kind = el('p'); kind.append(el('span','tag'+(r.order_type==='custom'?' custom':''), r.order_type==='custom'?'طلب مخصوص':'من المخزن'), ' ', (r.product_code||'')+' × '+r.qty);
+  const tel = el('a',null,r.customer_phone); tel.href = 'tel:'+r.customer_phone; tel.dir = 'ltr';
+  c.append(top, kind);
+  if (r.details) c.append(el('p',null,r.details));
+  c.append(tel, el('p','muted',date(r.created_at)));
+  const acts = el('div','row');
+  for (const s of (NEXT[r.order_type][r.status]||[])) { const b = el('button',null,ST[s]); b.onclick = () => move(r,s,b); acts.append(b); }
+  if (r.status!=='delivered' && r.status!=='cancelled') { const x = el('button',null,'إلغاء'); x.style.background='#8a95a5';
+    x.onclick = () => confirm('تلغي الطلب '+r.code+'؟') && move(r,'cancelled',x); acts.append(x); }
+  c.append(acts); return c;
+}
+async function move(r,status,b){
+  b.disabled = true;
+  const {data,error} = await sb.from('factory_orders').update({status}).eq('id',r.id).eq('status',r.status).select('id');
+  await load();
+  if (error || !data.length) $('msg').textContent = 'الحالة ما اتغيرتش، جرّب تاني.';
+}
+$('add').onsubmit = async e => { e.preventDefault(); const f = e.target, btn = f.querySelector('button'); btn.disabled = true;
+  const o = Object.fromEntries(new FormData(f)); o.qty = Number(o.qty)||1; o.product_code ||= null; o.details ||= null;
+  const {error} = await sb.from('factory_orders').insert(o); btn.disabled = false;
+  if (error) { $('msg').textContent = 'ما اتحفظش: '+error.message; return; }
+  f.reset(); f.closest('details').open = false; load(); };
+$('login').onsubmit = async e => { e.preventDefault();
+  const {error} = await sb.auth.signInWithPassword({email:$('email').value,password:$('pass').value});
+  $('lerr').textContent = error ? 'الإيميل أو الباسورد غلط.' : ''; if (!error) $('pass').value=''; };
+$('out').onclick = () => sb.auth.signOut();
+$('filter').onchange = $('q').oninput = draw;
+let timer;
+sb.auth.onAuthStateChange((_e,session) => setTimeout(() => {
+  $('login').hidden = !!session; $('app').hidden = !session; $('out').hidden = !session; clearInterval(timer);
+  if (session) { load(); timer = setInterval(load, 20000); } else { rows = []; $('list').replaceChildren(); }
+}));
+</script>
+</body></html>
