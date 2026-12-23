@@ -5,96 +5,251 @@
 <meta name="robots" content="noindex,nofollow"><title>مصنع جدران</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#eef2f6;color:#14233b;font-size:16px}
-header{background:#14305a;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
-h1{font-size:19px;margin:0}main{max-width:720px;margin:0 auto;padding:12px}
+header{background:#14305a;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:18px;margin:0}
 input,select,textarea,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #c3cedc;width:100%;background:#fff;color:inherit}
-button{cursor:pointer;background:#1d5fa8;color:#fff;border:0;font-weight:600}button.ghost{background:transparent;border:1px solid #fff;width:auto;padding:6px 12px}
-.card{background:#fff;border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 1px 3px #0002}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
-.top{display:flex;justify-content:space-between;gap:8px}.tag{border-radius:99px;padding:2px 10px;font-size:13px;background:#dce7f5;white-space:nowrap}
-.custom{background:#ffe7bf}.muted{color:#5a6b82;font-size:13px}.err{color:#b3261e}
-.done{opacity:.65}[hidden]{display:none!important}label{font-size:13px;color:#5a6b82}
+button{cursor:pointer;background:#1d5fa8;color:#fff;border:0;font-weight:600}button:disabled{opacity:.5}
+button.hbtn{background:transparent;border:1px solid #fff8;width:auto;padding:6px 10px;font-size:14px;white-space:nowrap}
+button.sec{background:#e4ebf5;color:#14305a}button.bad{background:#8a95a5}
+.wrap{max-width:980px;margin:0 auto;padding:12px}.login{max-width:420px;margin:0 auto}
+#app{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:start}
+nav{display:flex;flex-direction:column;gap:8px;position:sticky;top:12px}
+nav button{background:#fff;color:#14305a}nav button.on{background:#14305a;color:#fff}
+@media(max-width:600px){#app{grid-template-columns:1fr}nav{flex-direction:row;position:static}}
+.card{background:#fff;border-radius:12px;padding:12px;margin:0 0 10px;box-shadow:0 1px 3px #0002}
+.card p{margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:110px}
+.top{display:flex;justify-content:space-between;gap:8px}.tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.tag{border-radius:99px;padding:2px 10px;font-size:13px;background:#dce7f5}
+.warn{background:#ffe7bf}.red{background:#ffd5d1;color:#8c1d16}.green{background:#d3f0d9;color:#175a2a}
+.muted{color:#5a6b82;font-size:13px}.qty{font-size:28px;font-weight:700}
+label{display:block;font-size:13px;color:#5a6b82;margin-top:8px}[hidden]{display:none!important}
+#toast{position:fixed;bottom:12px;left:12px;right:12px;max-width:520px;margin:auto;background:#8c1d16;color:#fff;padding:12px;border-radius:10px;cursor:pointer}
+a{color:#1d5fa8}
 </style></head>
 <body>
-<header><h1>مصنع جدران</h1><button id="out" class="ghost" hidden>خروج</button></header>
-<main>
-<form id="login" class="card" hidden>
+<header><h1>مصنع جدران</h1><div style="display:flex;gap:6px"><button id="arch" class="hbtn" hidden>سجل التسليمات</button><button id="out" class="hbtn" hidden>خروج</button></div></header>
+<div class="wrap">
+<form id="login" class="card login" hidden>
   <p><input id="email" type="email" placeholder="الإيميل" autocomplete="username" required></p>
   <p><input id="pass" type="password" placeholder="الباسورد" autocomplete="current-password" required></p>
-  <button>دخول</button><p id="lerr" class="err"></p>
+  <button>دخول</button><p id="lerr" style="color:#b3261e"></p>
 </form>
-<section id="app" hidden>
-  <div class="row"><select id="filter">
-    <option value="open">الطلبات المفتوحة</option><option value="all">كل الطلبات</option><option value="done">المنتهية</option></select>
-    <input id="q" placeholder="بحث بالاسم أو الرقم أو الكود"></div>
-  <details class="card"><summary>+ تسجيل طلب يدوي</summary>
+<div id="app" hidden>
+<nav><button data-v="orders">الطلبات</button><button data-v="stock">المخزن</button></nav>
+<main>
+<section id="v-orders">
+  <div class="row card"><select id="filter">
+    <option value="open">كل المفتوحة</option><option value="new">الجديدة</option><option value="work">شغال عليها</option><option value="ready">جاهزة للشحن</option><option value="shipped">في الشحن</option><option value="closed">الملغية</option></select>
+    <input id="q" placeholder="بحث: اسم، رقم، كود"></div>
+  <details class="card" id="formbox"><summary id="formtitle">+ تسجيل طلب يدوي</summary>
     <form id="add">
-      <p><input name="customer_name" placeholder="اسم العميل" required></p>
-      <p><input name="customer_phone" placeholder="رقم العميل" inputmode="tel" required></p>
-      <div class="row"><select name="order_type"><option value="stock">من المخزن</option><option value="custom">طلب مخصوص</option></select>
-      <input name="product_code" placeholder="كود المنتج (J-..)"><input name="qty" type="number" min="1" value="1"></div>
-      <p><textarea name="details" placeholder="التفاصيل: مقاس، لون، تصميم"></textarea></p>
-      <button>حفظ</button>
+      <label>اسم العميل<input name="customer_name" required></label>
+      <label>رقم العميل<input name="customer_phone" inputmode="tel" required></label>
+      <label>العنوان والمحافظة<input name="customer_address"></label>
+      <label>نوع الطلب<select name="order_type"><option value="stock">منتج من الكتالوج</option><option value="custom">طلب مخصوص</option></select></label>
+      <label id="pickbox">المنتج<select name="pick"></select></label>
+      <p id="avail"></p>
+      <label id="codebox">كود المنتج (لو موجود)<input name="code"></label>
+      <div class="row"><label>العدد<input name="qty" type="number" min="1" value="1" required></label>
+        <label>مطلوب يتسلم قبل<input name="due_date" type="date"></label></div>
+      <div class="row"><label>العربون المدفوع (ج.م)<input name="deposit" type="number" min="0" step="0.01"></label>
+        <label>الباقي للتحصيل (ج.م)<input name="cod_amount" type="number" min="0" step="0.01"></label></div>
+      <label>رقم بوليصة الشحن<input name="tracking_no"></label>
+      <label>التفاصيل: مقاس، لون، تصميم<textarea name="details"></textarea></label>
+      <div class="row" style="margin-top:10px"><button id="save">حفظ</button><button type="button" class="bad" id="cancelEdit" hidden>إلغاء التعديل</button></div>
     </form></details>
-  <p id="msg" class="err"></p><div id="list"></div>
+  <div id="list"></div>
+</section>
+<section id="v-stock" hidden>
+  <div id="summary" class="card"></div>
+  <details class="card"><summary>+ إضافة منتج للمخزن</summary>
+    <form id="addp">
+      <label>كود المنتج<input name="code" required placeholder="J-11"></label>
+      <label>اسم المنتج<input name="name" required></label>
+      <label>العدد الموجود<input name="qty" type="number" min="0" required></label>
+      <p><button>إضافة</button></p>
+    </form></details>
+  <input id="pq" placeholder="بحث في المخزن" style="margin-bottom:10px">
+  <div id="plist"></div>
+</section>
+<section id="v-archive" hidden>
+  <div class="card"><button class="sec" id="back">← رجوع للطلبات</button><p id="acount" class="muted"></p><input id="aq" placeholder="بحث: اسم، رقم، كود"></div>
+  <div id="alist"></div>
 </section>
 </main>
+</div>
+</div>
+<div id="toast" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script>
 const sb = supabase.createClient('https://dpbljvtvrxwgxwkhdxfg.supabase.co','sb_publishable_PXo-QARZRC7RmHAb5URh9Q_xo0up3BP');
 const $ = id => document.getElementById(id);
-const ST = {new:'جديد',from_stock:'طلع من المخزن',in_work:'شغال عليه',made:'اتعمل',shipped:'اتشحن',delivered:'اتسلم',cancelled:'اتلغى'};
-const NEXT = {stock:{new:['from_stock'],from_stock:['shipped'],shipped:['delivered']},
-              custom:{new:['in_work'],in_work:['made'],made:['shipped'],shipped:['delivered']}};
-let rows = [];
+const ST = {new:'جديد',from_stock:'طلع من المخزن',in_work:'شغال عليه',made:'اتعمل',shipped:'اتشحن',delivered:'اتسلم',cancelled:'اتلغى',returned:'مرتجع'};
+let rows = [], prods = [], editing = null;
+const form = $('add'), F = form.elements;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const btn = (text, fn, cls) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = async () => { b.disabled = true; try { await fn(); } finally { b.disabled = false; } }; return b; };
 const date = d => new Date(d).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Cairo'});
+const today = () => new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+const latin = s => String(s||'').replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776);
+const code = s => latin(s).trim().toUpperCase();
+function toast(t){ $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').hidden = true, 7000); }
+$('toast').onclick = () => $('toast').hidden = true;
+const prod = c => prods.find(p => p.code === c);
+const reserved = (c, beforeId) => rows.filter(r => r.status==='new' && r.order_type==='stock' && r.product_code===c && r.id < beforeId).reduce((a,r) => a + r.qty, 0);
+const free = (c, beforeId = Infinity) => (prod(c)?.qty ?? 0) - reserved(c, beforeId);
+
 async function load(){
-  const {data,error} = await sb.from('factory_orders').select('*').order('created_at',{ascending:false}).limit(500);
-  if (error) { $('msg').textContent = 'تعذر تحميل الطلبات: ' + error.message; return; }
-  rows = data; $('msg').textContent = ''; draw();
+  const [o,p] = await Promise.all([
+    sb.from('factory_orders').select('*').order('created_at',{ascending:false}).limit(1000),
+    sb.from('factory_products').select('*').order('code').limit(1000)]);
+  if (o.error || p.error) { toast('تعذر التحميل: ' + (o.error||p.error).message); return; }
+  rows = o.data; prods = p.data; draw();
 }
+function match(r, q){ return !q || latin([r.code,r.customer_name,r.customer_phone,r.product_code,r.tracking_no].join(' ')).toLowerCase().includes(latin(q).trim().toLowerCase()); }
 function draw(){
-  const f = $('filter').value, q = $('q').value.trim().toLowerCase();
-  const list = rows.filter(r => { const done = r.status==='delivered'||r.status==='cancelled';
-    return (f==='all' || (f==='done')===done) && (!q || [r.code,r.customer_name,r.customer_phone,r.product_code].join(' ').toLowerCase().includes(q)); });
+  const f = $('filter').value;
+  const groups = {open:['new','from_stock','in_work','made','shipped'],new:['new'],work:['in_work'],ready:['from_stock','made'],shipped:['shipped'],closed:['cancelled']};
+  const list = rows.filter(r => groups[f].includes(r.status) && match(r,$('q').value));
   $('list').replaceChildren(...list.map(card));
   if (!list.length) $('list').append(el('p','muted','مفيش طلبات.'));
+  const done = rows.filter(r => r.status==='delivered'||r.status==='returned').sort((a,b) => new Date(b.delivered_at||b.updated_at) - new Date(a.delivered_at||a.updated_at));
+  const shown = done.filter(r => match(r,$('aq').value));
+  $('acount').textContent = 'اتسلم: ' + done.filter(r=>r.status==='delivered').length + ' — مرتجع: ' + done.filter(r=>r.status==='returned').length;
+  $('alist').replaceChildren(...shown.map(card));
+  if (!shown.length) $('alist').append(el('p','muted','مفيش طلبات متسلمة.'));
+  drawStock(); fillPick();
+}
+function drawStock(){
+  const q = latin($('pq').value).trim().toLowerCase();
+  const low = prods.filter(p => p.qty <= 3).length;
+  $('summary').textContent = 'المنتجات: ' + prods.length + ' — القطع: ' + prods.reduce((a,p)=>a+p.qty,0) + ' — قرب يخلص أو خلص: ' + low;
+  const list = prods.filter(p => !q || (p.code+' '+p.name).toLowerCase().includes(q)).sort((a,b) => (a.qty>3) - (b.qty>3) || a.code.localeCompare(b.code));
+  $('plist').replaceChildren(...list.map(p => {
+    const c = el('article','card'), top = el('div','top');
+    top.append(el('b',null,p.code+' — '+p.name), el('span','qty',p.qty));
+    const tags = el('div','tags');
+    tags.append(p.qty===0 ? el('span','tag red','خلص') : p.qty===1 ? el('span','tag red','فاضل قطعة واحدة') : p.qty<=3 ? el('span','tag warn','قرب يخلص') : el('span','tag green','متوفر'));
+    const rs = reserved(p.code, Infinity);
+    if (rs) tags.append(el('span','tag','محجوز لطلبات جديدة: '+rs));
+    if (p.alert_error) tags.append(el('span','tag red','تنبيه تيليجرام ما وصلش'));
+    const acts = el('div','row');
+    acts.append(btn('+ ١', () => setQty(p, p.qty+1)), btn('− ١', () => p.qty>0 && setQty(p, p.qty-1), 'sec'),
+      btn('اكتب العدد', () => { const v = prompt('العدد الموجود من '+p.code, p.qty); if (v==null) return; const n = Number(latin(v)); if (!v.trim() || !Number.isInteger(n) || n<0) return toast('اكتب رقم صحيح.'); return setQty(p,n); }, 'sec'),
+      btn('تعديل الاسم', async () => { const v = prompt('اسم المنتج', p.name); if (!v || !v.trim()) return; const {error} = await sb.from('factory_products').update({name:v.trim()}).eq('id',p.id); if (error) toast(error.message); await load(); }, 'sec'));
+    c.append(top, tags, acts); return c;
+  }));
+  if (!list.length) $('plist').append(el('p','muted','المخزن لسه فاضي. ضيف منتج.'));
+}
+async function setQty(p, qty){
+  const {data,error} = await sb.from('factory_products').update({qty}).eq('id',p.id).eq('qty',p.qty).select('id');
+  if (error || !data.length) toast('العدد ما اتغيرش، جرّب تاني.');
+  await load();
 }
 function card(r){
-  const c = el('article','card' + (r.status==='delivered'||r.status==='cancelled'?' done':''));
-  const top = el('div','top'); top.append(el('b',null,r.code+' — '+r.customer_name), el('span','tag',ST[r.status]));
-  const kind = el('p'); kind.append(el('span','tag'+(r.order_type==='custom'?' custom':''), r.order_type==='custom'?'طلب مخصوص':'من المخزن'), ' ', (r.product_code||'')+' × '+r.qty);
-  const tel = el('a',null,r.customer_phone); tel.href = 'tel:'+r.customer_phone; tel.dir = 'ltr';
-  c.append(top, kind);
+  const c = el('article','card'), top = el('div','top');
+  top.append(el('b',null,r.code+' — '+r.customer_name), el('span','tag',ST[r.status]));
+  const tags = el('div','tags');
+  tags.append(el('span','tag'+(r.order_type==='custom'?' warn':''), r.order_type==='custom'?'طلب مخصوص':'من الكتالوج'));
+  if (r.status==='new' && r.order_type==='stock') { const n = free(r.product_code, r.id);
+    tags.append(n >= r.qty ? el('span','tag green','✅ موجود في المخزن ('+n+')') : el('span','tag red','❌ مش متوفر، لازم يتعمل')); }
+  const open = !['delivered','returned','cancelled'].includes(r.status);
+  if (open && r.due_date && r.due_date < today() && r.status!=='shipped') tags.append(el('span','tag red','متأخر عن الميعاد'));
+  if (open && rows.some(x => x.id!==r.id && x.customer_phone===r.customer_phone && !['delivered','returned','cancelled'].includes(x.status))) tags.append(el('span','tag warn','العميل ليه طلب تاني مفتوح — راجع التكرار'));
+  if (r.telegram_error) tags.append(el('span','tag red','رسالة تيليجرام ما وصلتش'));
+  c.append(top, tags);
+  const p = prod(r.product_code);
+  c.append(el('p',null,(r.product_code ? r.product_code+(p?' — '+p.name:'') : 'بدون كود')+' × '+r.qty));
   if (r.details) c.append(el('p',null,r.details));
-  c.append(tel, el('p','muted',date(r.created_at)));
+  const contact = el('p'), tel = el('a',null,r.customer_phone); tel.href = 'tel:'+latin(r.customer_phone); tel.dir='ltr';
+  const wa = el('a',null,'واتساب'); wa.href = 'https://wa.me/'+latin(r.customer_phone).replace(/\D/g,'').replace(/^0/,'20'); wa.target='_blank'; wa.rel='noopener';
+  contact.append(tel,' · ',wa); c.append(contact);
+  if (r.customer_address) c.append(el('p',null,'العنوان: '+r.customer_address));
+  const money = [r.deposit!=null?'عربون: '+r.deposit:'', r.cod_amount!=null?'للتحصيل: '+r.cod_amount:'', r.tracking_no?'بوليصة: '+r.tracking_no:'', r.due_date?'الميعاد: '+r.due_date:''].filter(Boolean).join(' — ');
+  if (money) c.append(el('p',null,money));
+  c.append(el('p','muted','تاريخ الطلب: '+date(r.created_at) + (r.delivered_at?' — اتسلم: '+date(r.delivered_at):'')));
   const acts = el('div','row');
-  for (const s of (NEXT[r.order_type][r.status]||[])) { const b = el('button',null,ST[s]); b.onclick = () => move(r,s,b); acts.append(b); }
-  if (r.status!=='delivered' && r.status!=='cancelled') { const x = el('button',null,'إلغاء'); x.style.background='#8a95a5';
-    x.onclick = () => confirm('تلغي الطلب '+r.code+'؟') && move(r,'cancelled',x); acts.append(x); }
+  let next = [];
+  if (r.status==='new') next = r.order_type==='stock' && free(r.product_code, r.id) >= r.qty ? ['from_stock'] : ['in_work'];
+  else next = {in_work:['made'],made:['shipped'],from_stock:['shipped'],shipped:['delivered']}[r.status] || [];
+  for (const s of next) acts.append(btn(ST[s], () => move(r,s)));
+  if (r.status==='shipped') acts.append(btn('العميل رفض الاستلام', () => confirm('تسجّل '+r.code+' مرتجع؟ لو القطعة رجعت سليمة زوّدها في المخزن بإيدك.') && move(r,'returned'), 'bad'));
+  if (r.status==='delivered') acts.append(btn('العميل رجّع المنتج', () => confirm('تسجّل '+r.code+' مرتجع؟ لو القطعة رجعت سليمة زوّدها في المخزن بإيدك.') && move(r,'returned'), 'bad'));
+  if (r.history?.length) { const prev = r.history[r.history.length-1]; acts.append(btn('↩ رجوع لـ «'+ST[prev]+'»', () => confirm('ترجّع '+r.code+' لحالة «'+ST[prev]+'»؟') && undo(r), 'sec')); }
+  if (open) acts.append(btn('تعديل', () => edit(r), 'sec'));
+  if (['new','from_stock','in_work','made'].includes(r.status)) acts.append(btn('إلغاء الطلب', () => confirm('تلغي الطلب '+r.code+'؟') && move(r,'cancelled'), 'bad'));
   c.append(acts); return c;
 }
-async function move(r,status,b){
-  b.disabled = true;
+async function move(r,status){
   const {data,error} = await sb.from('factory_orders').update({status}).eq('id',r.id).eq('status',r.status).select('id');
+  if (error) toast(error.message); else if (!data.length) toast('الطلب اتغير من جهاز تاني، راجعه.');
   await load();
-  if (error || !data.length) $('msg').textContent = 'الحالة ما اتغيرتش، جرّب تاني.';
 }
-$('add').onsubmit = async e => { e.preventDefault(); const f = e.target, btn = f.querySelector('button'); btn.disabled = true;
-  const o = Object.fromEntries(new FormData(f)); o.qty = Number(o.qty)||1; o.product_code ||= null; o.details ||= null;
-  const {error} = await sb.from('factory_orders').insert(o); btn.disabled = false;
-  if (error) { $('msg').textContent = 'ما اتحفظش: '+error.message; return; }
-  f.reset(); f.closest('details').open = false; load(); };
+async function undo(r){
+  const {error} = await sb.rpc('factory_undo',{p_id:r.id});
+  if (error) toast(error.message);
+  await load();
+}
+function fillPick(){
+  const v = F.pick.value;
+  F.pick.replaceChildren(new Option(prods.length ? 'اختار المنتج' : 'المخزن فاضي — ضيف المنتج الأول',''),
+    ...prods.map(p => new Option(p.code+' — '+p.name+(free(p.code)>0?' (متاح '+free(p.code)+')':' (خلص)'), p.code)));
+  F.pick.value = v; syncForm();
+}
+function syncForm(){
+  const stock = F.order_type.value==='stock';
+  $('pickbox').hidden = !stock; $('codebox').hidden = stock; F.pick.required = stock;
+  const c = F.pick.value, a = $('avail');
+  a.hidden = !stock || !c;
+  if (!a.hidden) { const n = free(c, editing ? editing.id : Infinity), want = Number(F.qty.value)||1;
+    a.className = 'tag '+(n>=want?'green':'red'); a.textContent = n>=want ? '✅ موجود في المخزن ('+n+')' : n>0 ? '❌ المتاح '+n+' بس، الباقي لازم يتعمل' : '❌ مش موجود، لازم يتعمل'; }
+}
+F.order_type.onchange = F.pick.onchange = F.qty.oninput = syncForm;
+function resetForm(){ editing = null; form.reset(); $('formtitle').textContent = '+ تسجيل طلب يدوي'; $('cancelEdit').hidden = true; $('formbox').open = false; syncForm(); }
+function edit(r){
+  resetForm(); editing = r; show('orders');
+  for (const k of ['customer_name','customer_phone','customer_address','order_type','qty','due_date','deposit','cod_amount','tracking_no','details']) F[k].value = r[k] ?? '';
+  F.pick.value = r.product_code || ''; F.code.value = r.product_code || '';
+  $('formtitle').textContent = 'تعديل الطلب ' + r.code; $('cancelEdit').hidden = false; $('formbox').open = true; syncForm(); $('formbox').scrollIntoView();
+}
+$('cancelEdit').onclick = resetForm;
+form.onsubmit = async e => { e.preventDefault(); $('save').disabled = true;
+  const t = k => F[k].value.trim() || null, n = k => F[k].value === '' ? null : Number(F[k].value);
+  const o = {customer_name:t('customer_name'), customer_phone:latin(t('customer_phone')), customer_address:t('customer_address'), order_type:F.order_type.value,
+    product_code: F.order_type.value==='stock' ? F.pick.value : (code(F.code.value)||null), qty:Number(F.qty.value)||1, due_date:t('due_date'),
+    deposit:n('deposit'), cod_amount:n('cod_amount'), details:t('details')};
+  if (editing || F.tracking_no.value) o.tracking_no = t('tracking_no');
+  let error, tracking = o.tracking_no;
+  if (editing) ({error} = await sb.from('factory_orders').update(o).eq('id',editing.id));
+  else { delete o.tracking_no; const res = await sb.from('factory_orders').insert(o).select('id').single(); error = res.error;
+    if (!error && tracking) ({error} = await sb.from('factory_orders').update({tracking_no:tracking}).eq('id',res.data.id)); }
+  $('save').disabled = false;
+  if (error) { toast('ما اتحفظش: '+error.message); return; }
+  resetForm(); await load(); };
+$('addp').onsubmit = async e => { e.preventDefault(); const f = e.target, b = f.querySelector('button'); b.disabled = true;
+  const x = f.elements, {error} = await sb.from('factory_products').insert({code:code(x.code.value), name:x.name.value.trim(), qty:Number(x.qty.value)});
+  b.disabled = false;
+  if (error) { toast(error.code==='23505' ? 'الكود ده متسجل قبل كده. زوّد العدد من القايمة.' : error.message); return; }
+  f.reset(); await load(); };
+function show(v){
+  for (const s of ['orders','stock','archive']) $('v-'+s).hidden = s!==v;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v===v));
+  if (location.hash !== '#'+v) history.replaceState(null,'','#'+v);
+}
+const fromHash = () => ['stock','archive'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'orders';
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.v));
+$('arch').onclick = () => show('archive'); $('back').onclick = () => show('orders');
+window.onhashchange = () => show(fromHash());
+$('filter').onchange = $('q').oninput = $('aq').oninput = $('pq').oninput = draw;
 $('login').onsubmit = async e => { e.preventDefault();
   const {error} = await sb.auth.signInWithPassword({email:$('email').value,password:$('pass').value});
   $('lerr').textContent = error ? 'الإيميل أو الباسورد غلط.' : ''; if (!error) $('pass').value=''; };
 $('out').onclick = () => sb.auth.signOut();
-$('filter').onchange = $('q').oninput = draw;
 let timer;
 sb.auth.onAuthStateChange((_e,session) => setTimeout(() => {
-  $('login').hidden = !!session; $('app').hidden = !session; $('out').hidden = !session; clearInterval(timer);
-  if (session) { load(); timer = setInterval(load, 20000); } else { rows = []; $('list').replaceChildren(); }
+  $('login').hidden = !!session; $('app').hidden = !session; $('out').hidden = !session; $('arch').hidden = !session; clearInterval(timer);
+  if (session) { show(fromHash()); load(); timer = setInterval(load, 20000); } else { rows = []; prods = []; resetForm(); for (const i of ['list','alist','plist']) $(i).replaceChildren(); }
 }));
 </script>
 </body></html>
