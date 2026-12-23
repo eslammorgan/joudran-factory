@@ -227,9 +227,7 @@ async function unpay(r){
 function monthData(){
   const m = $('month').value, inc = income.filter(i => !i.voided_at && i.paid_on.startsWith(m)), exp = expenses.filter(x => !x.voided_at && x.spent_on.startsWith(m));
   const sum = (a,k) => Math.round(a.reduce((t,v) => t + Number(v[k]),0)*100)/100;
-  const total = sum(inc,'total'), spent = sum(exp,'amount'), upkeep = Math.round(total*5)/100, net = Math.round((total-spent-upkeep)*100)/100;
-  return {m, inc, exp, lines:[['الدخل',total],['المصروفات',spent],['صيانة المكنة ٥٪',upkeep],['صافي الربح',net],
-    ...(net>0 ? [['احتياطي مخاطر ١٠٪',net*.1],['إعادة استثمار ٥٠٪',net*.5],['نصيب إسلام ٢٠٪',net*.2],['نصيب أسامة ٢٠٪',net*.2]] : [])]};
+  return {m, inc, exp, lines:[['الدخل',sum(inc,'total')],['المصروفات',sum(exp,'amount')]]};
 }
 function drawMoney(){
   const {inc,exp,lines} = monthData();
