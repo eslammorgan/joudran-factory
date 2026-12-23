@@ -53,22 +53,22 @@ a{color:#1d5fa8}
       <label id="codebox">كود المنتج (لو موجود)<input name="code"></label>
       <div class="row"><label>العدد<input name="qty" type="number" min="1" value="1" required></label>
         <label>مطلوب يتسلم قبل<input name="due_date" type="date"></label></div>
-      <div class="row"><label>العربون المدفوع (ج.م)<input name="deposit" type="number" min="0" step="0.01"></label>
-        <label>الباقي للتحصيل (ج.م)<input name="cod_amount" type="number" min="0" step="0.01"></label></div>
+      <label>السعر الكلي (ج.م)<input name="price" type="number" min="0" step="0.01"></label>
+      <div class="row"><label>العربون اللي اتبعت (0 لو لسه)<input name="deposit" type="number" min="0" step="0.01"></label>
+        <label>الباقي للتحصيل<input name="cod_amount" type="number" min="0" step="0.01"></label></div>
       <label>رقم بوليصة الشحن<input name="tracking_no"></label>
-      <label>التفاصيل: مقاس، لون، تصميم<textarea name="details"></textarea></label>
+      <label>التصميم المطلوب / التفاصيل<textarea name="details"></textarea></label>
       <div class="row" style="margin-top:10px"><button id="save">حفظ</button><button type="button" class="bad" id="cancelEdit" hidden>إلغاء التعديل</button></div>
     </form></details>
   <div id="list"></div>
 </section>
 <section id="v-stock" hidden>
   <div id="summary" class="card"></div>
-  <details class="card"><summary>+ إضافة منتج للمخزن</summary>
+  <details class="card"><summary>+ تسجيل كمية في المخزن</summary>
     <form id="addp">
-      <label>كود المنتج<input name="code" required placeholder="J-11"></label>
-      <label>اسم المنتج<input name="name" required></label>
-      <label>العدد الموجود<input name="qty" type="number" min="0" required></label>
-      <p><button>إضافة</button></p>
+      <label>المنتج<select name="code" required></select></label>
+      <label>العدد الموجود دلوقتي<input name="qty" type="number" min="0" required></label>
+      <p><button>حفظ</button></p>
     </form></details>
   <input id="pq" placeholder="بحث في المخزن" style="margin-bottom:10px">
   <div id="plist"></div>
@@ -119,25 +119,24 @@ function draw(){
   $('acount').textContent = 'اتسلم: ' + done.filter(r=>r.status==='delivered').length + ' — مرتجع: ' + done.filter(r=>r.status==='returned').length;
   $('alist').replaceChildren(...shown.map(card));
   if (!shown.length) $('alist').append(el('p','muted','مفيش طلبات متسلمة.'));
-  drawStock(); fillPick();
+  drawStock(); fillPick(); fillStock();
 }
 function drawStock(){
   const q = latin($('pq').value).trim().toLowerCase();
-  const low = prods.filter(p => p.qty <= 3).length;
-  $('summary').textContent = 'المنتجات: ' + prods.length + ' — القطع: ' + prods.reduce((a,p)=>a+p.qty,0) + ' — قرب يخلص أو خلص: ' + low;
-  const list = prods.filter(p => !q || (p.code+' '+p.name).toLowerCase().includes(q)).sort((a,b) => (a.qty>3) - (b.qty>3) || a.code.localeCompare(b.code));
+  const low = prods.filter(p => p.qty > 0 && p.qty <= 3).length, none = prods.filter(p => !p.qty).length;
+  $('summary').textContent = 'المنتجات: ' + prods.length + ' — القطع: ' + prods.reduce((a,p)=>a+p.qty,0) + ' — قرب يخلص: ' + low + ' — مش موجود: ' + none;
+  const list = prods.filter(p => !q || (p.code+' '+p.name).toLowerCase().includes(q)).sort((a,b) => (!a.qty) - (!b.qty) || a.code.localeCompare(b.code));
   $('plist').replaceChildren(...list.map(p => {
     const c = el('article','card'), top = el('div','top');
     top.append(el('b',null,p.code+' — '+p.name), el('span','qty',p.qty));
     const tags = el('div','tags');
-    tags.append(p.qty===0 ? el('span','tag red','خلص') : p.qty===1 ? el('span','tag red','فاضل قطعة واحدة') : p.qty<=3 ? el('span','tag warn','قرب يخلص') : el('span','tag green','متوفر'));
+    tags.append(p.qty===0 ? el('span','tag','مش في المخزن') : p.qty===1 ? el('span','tag red','فاضل قطعة واحدة') : p.qty<=3 ? el('span','tag warn','قرب يخلص') : el('span','tag green','متوفر'));
     const rs = reserved(p.code, Infinity);
     if (rs) tags.append(el('span','tag','محجوز لطلبات جديدة: '+rs));
     if (p.alert_error) tags.append(el('span','tag red','تنبيه تيليجرام ما وصلش'));
     const acts = el('div','row');
     acts.append(btn('+ ١', () => setQty(p, p.qty+1)), btn('− ١', () => p.qty>0 && setQty(p, p.qty-1), 'sec'),
-      btn('اكتب العدد', () => { const v = prompt('العدد الموجود من '+p.code, p.qty); if (v==null) return; const n = Number(latin(v)); if (!v.trim() || !Number.isInteger(n) || n<0) return toast('اكتب رقم صحيح.'); return setQty(p,n); }, 'sec'),
-      btn('تعديل الاسم', async () => { const v = prompt('اسم المنتج', p.name); if (!v || !v.trim()) return; const {error} = await sb.from('factory_products').update({name:v.trim()}).eq('id',p.id); if (error) toast(error.message); await load(); }, 'sec'));
+      btn('اكتب العدد', () => { const v = prompt('العدد الموجود من '+p.code, p.qty); if (v==null) return; const n = Number(latin(v)); if (!v.trim() || !Number.isInteger(n) || n<0) return toast('اكتب رقم صحيح.'); return setQty(p,n); }, 'sec'));
     c.append(top, tags, acts); return c;
   }));
   if (!list.length) $('plist').append(el('p','muted','المخزن لسه فاضي. ضيف منتج.'));
@@ -158,6 +157,10 @@ function card(r){
   if (open && r.due_date && r.due_date < today() && r.status!=='shipped') tags.append(el('span','tag red','متأخر عن الميعاد'));
   if (open && rows.some(x => x.id!==r.id && x.customer_phone===r.customer_phone && !['delivered','returned','cancelled'].includes(x.status))) tags.append(el('span','tag warn','العميل ليه طلب تاني مفتوح — راجع التكرار'));
   if (r.telegram_error) tags.append(el('span','tag red','رسالة تيليجرام ما وصلتش'));
+  if (open && r.order_type==='custom') {
+    tags.append(r.deposit>0 ? el('span','tag green','العربون اتدفع') : el('span','tag warn','العربون لسه'));
+    if (r.status==='new' && r.deposit>0 && Date.now() - new Date(r.created_at) < 864e5) tags.append(el('span','tag red','متبدأش القص قبل ٢٤ ساعة من العربون'));
+  }
   c.append(top, tags);
   const p = prod(r.product_code);
   c.append(el('p',null,(r.product_code ? r.product_code+(p?' — '+p.name:'') : 'بدون كود')+' × '+r.qty));
@@ -166,7 +169,7 @@ function card(r){
   const wa = el('a',null,'واتساب'); wa.href = 'https://wa.me/'+latin(r.customer_phone).replace(/\D/g,'').replace(/^0/,'20'); wa.target='_blank'; wa.rel='noopener';
   contact.append(tel,' · ',wa); c.append(contact);
   if (r.customer_address) c.append(el('p',null,'العنوان: '+r.customer_address));
-  const money = [r.deposit!=null?'عربون: '+r.deposit:'', r.cod_amount!=null?'للتحصيل: '+r.cod_amount:'', r.tracking_no?'بوليصة: '+r.tracking_no:'', r.due_date?'الميعاد: '+r.due_date:''].filter(Boolean).join(' — ');
+  const money = [r.price!=null?'السعر: '+r.price:'', r.deposit!=null?'عربون: '+r.deposit:'', r.cod_amount!=null?'للتحصيل: '+r.cod_amount:'', r.tracking_no?'بوليصة: '+r.tracking_no:'', r.due_date?'الميعاد: '+r.due_date:''].filter(Boolean).join(' — ');
   if (money) c.append(el('p',null,money));
   c.append(el('p','muted','تاريخ الطلب: '+date(r.created_at) + (r.delivered_at?' — اتسلم: '+date(r.delivered_at):'')));
   const acts = el('div','row');
@@ -191,6 +194,11 @@ async function undo(r){
   if (error) toast(error.message);
   await load();
 }
+function fillStock(){
+  const s = $('addp').elements.code, v = s.value;
+  s.replaceChildren(new Option('اختار المنتج',''), ...prods.map(p => new Option(p.code+' — '+p.name+' (دلوقتي '+p.qty+')', p.code)));
+  s.value = v;
+}
 function fillPick(){
   const v = F.pick.value;
   F.pick.replaceChildren(new Option(prods.length ? 'اختار المنتج' : 'المخزن فاضي — ضيف المنتج الأول',''),
@@ -206,10 +214,11 @@ function syncForm(){
     a.className = 'tag '+(n>=want?'green':'red'); a.textContent = n>=want ? '✅ موجود في المخزن ('+n+')' : n>0 ? '❌ المتاح '+n+' بس، الباقي لازم يتعمل' : '❌ مش موجود، لازم يتعمل'; }
 }
 F.order_type.onchange = F.pick.onchange = F.qty.oninput = syncForm;
+F.price.oninput = F.deposit.oninput = () => { F.cod_amount.value = F.price.value === '' ? '' : Math.max(0, Number(F.price.value) - Number(F.deposit.value||0)); };
 function resetForm(){ editing = null; form.reset(); $('formtitle').textContent = '+ تسجيل طلب يدوي'; $('cancelEdit').hidden = true; $('formbox').open = false; syncForm(); }
 function edit(r){
   resetForm(); editing = r; show('orders');
-  for (const k of ['customer_name','customer_phone','customer_address','order_type','qty','due_date','deposit','cod_amount','tracking_no','details']) F[k].value = r[k] ?? '';
+  for (const k of ['customer_name','customer_phone','customer_address','order_type','qty','due_date','price','deposit','cod_amount','tracking_no','details']) F[k].value = r[k] ?? '';
   F.pick.value = r.product_code || ''; F.code.value = r.product_code || '';
   $('formtitle').textContent = 'تعديل الطلب ' + r.code; $('cancelEdit').hidden = false; $('formbox').open = true; syncForm(); $('formbox').scrollIntoView();
 }
@@ -218,7 +227,7 @@ form.onsubmit = async e => { e.preventDefault(); $('save').disabled = true;
   const t = k => F[k].value.trim() || null, n = k => F[k].value === '' ? null : Number(F[k].value);
   const o = {customer_name:t('customer_name'), customer_phone:latin(t('customer_phone')), customer_address:t('customer_address'), order_type:F.order_type.value,
     product_code: F.order_type.value==='stock' ? F.pick.value : (code(F.code.value)||null), qty:Number(F.qty.value)||1, due_date:t('due_date'),
-    deposit:n('deposit'), cod_amount:n('cod_amount'), details:t('details')};
+    price:n('price'), deposit:n('deposit'), cod_amount:n('cod_amount'), details:t('details')};
   if (editing || F.tracking_no.value) o.tracking_no = t('tracking_no');
   let error, tracking = o.tracking_no;
   if (editing) ({error} = await sb.from('factory_orders').update(o).eq('id',editing.id));
@@ -227,11 +236,9 @@ form.onsubmit = async e => { e.preventDefault(); $('save').disabled = true;
   $('save').disabled = false;
   if (error) { toast('ما اتحفظش: '+error.message); return; }
   resetForm(); await load(); };
-$('addp').onsubmit = async e => { e.preventDefault(); const f = e.target, b = f.querySelector('button'); b.disabled = true;
-  const x = f.elements, {error} = await sb.from('factory_products').insert({code:code(x.code.value), name:x.name.value.trim(), qty:Number(x.qty.value)});
-  b.disabled = false;
-  if (error) { toast(error.code==='23505' ? 'الكود ده متسجل قبل كده. زوّد العدد من القايمة.' : error.message); return; }
-  f.reset(); await load(); };
+$('addp').onsubmit = async e => { e.preventDefault(); const f = e.target, b = f.querySelector('button'), x = f.elements;
+  const p = prod(x.code.value); if (!p) return; b.disabled = true;
+  await setQty(p, Number(x.qty.value)); b.disabled = false; f.reset(); };
 function show(v){
   for (const s of ['orders','stock','archive']) $('v-'+s).hidden = s!==v;
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v===v));
