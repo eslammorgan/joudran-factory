@@ -150,7 +150,7 @@ async function load(){
   if (bad) { toast('تعذر التحميل: ' + bad.message); return; }
   rows = o.data; prods = p.data; income = i.data; expenses = x.data; draw(); loadSite();
 }
-const SITE = 'https://joudran.pages.dev/';
+const SITE = 'https://joudrandecor.pages.dev/';
 let sprods = [], reqs = [], spEditing = null; const signed = new Map(), SP = $('sp').elements;
 const pic = u => { const i = el('img'); i.src = /^https:/.test(u) ? u : SITE + u; i.alt = ''; i.loading = 'lazy'; return i; };
 async function loadSite(){
