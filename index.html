@@ -27,6 +27,8 @@ label{display:block;font-size:13px;color:#5a6b82;margin-top:8px}[hidden]{display
 #toast{position:fixed;bottom:12px;left:12px;right:12px;max-width:520px;margin:auto;background:#8c1d16;color:#fff;padding:12px;border-radius:10px;cursor:pointer}
 a{color:#1d5fa8}
 .thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.thumbs img{width:76px;height:76px;object-fit:cover;border-radius:8px;background:#eef2f6}
+img.mini{width:52px;height:52px;object-fit:cover;border-radius:8px;background:#eef2f6;flex:none;cursor:zoom-in}
+.who{display:flex;gap:10px;align-items:center}
 input[type=checkbox]{width:auto;margin-inline-end:6px}
 </style></head>
 <body>
@@ -150,8 +152,10 @@ async function load(){
   if (bad) { toast('تعذر التحميل: ' + bad.message); return; }
   rows = o.data; prods = p.data; income = i.data; expenses = x.data; draw(); loadSite();
 }
-const SITE = 'https://joudrandecor.pages.dev/';
+const SITE = 'shop/';
 let sprods = [], reqs = [], spEditing = null; const signed = new Map(), SP = $('sp').elements;
+const thumb = c => { const u = sprods.find(p => p.code === c)?.images[0]; if (!u) return ''; const i = pic(u); i.className = 'mini'; i.alt = c; i.onclick = () => window.open(i.src, '_blank', 'noopener'); return i; };
+function preview(sel){ let box = sel.parentElement.nextElementSibling; if (!box || !box.classList.contains('pv')) { box = el('div','pv'); sel.parentElement.after(box); } box.replaceChildren(thumb(sel.value)); box.hidden = sel.parentElement.hidden; }
 const pic = u => { const i = el('img'); i.src = /^https:/.test(u) ? u : SITE + u; i.alt = ''; i.loading = 'lazy'; return i; };
 async function loadSite(){
   const [p,q] = await Promise.all([sb.from('site_products').select('*').order('id',{ascending:false}), sb.from('site_requests').select('*').order('id',{ascending:false}).limit(200)]);
@@ -159,7 +163,7 @@ async function loadSite(){
   const missing = q.data.flatMap(r => r.images).filter(x => !signed.has(x) || signed.get(x).at < Date.now() - 3e6);
   if (missing.length) { const {data} = await sb.storage.from('site-requests').createSignedUrls(missing, 3600); for (const d of data || []) if (d.signedUrl) signed.set(d.path, {url:d.signedUrl, at:Date.now()}); }
   const key = JSON.stringify([p.data, q.data]); if (key === loadSite.key && !missing.length) return; loadSite.key = key;
-  sprods = p.data; reqs = q.data; drawSite();
+  sprods = p.data; reqs = q.data; drawSite(); draw();
 }
 function drawSite(){
   $('reqs').replaceChildren(...[...reqs].sort((a,b) => a.done - b.done).map(r => {
@@ -230,7 +234,8 @@ function drawStock(){
   const list = prods.filter(p => !q || (p.code+' '+p.name).toLowerCase().includes(q)).sort((a,b) => (!a.qty) - (!b.qty) || a.code.localeCompare(b.code));
   $('plist').replaceChildren(...list.map(p => {
     const c = el('article','card'), top = el('div','top');
-    top.append(el('b',null,p.code+' — '+p.name), el('span','qty',p.qty));
+    const who = el('div','who'); who.append(thumb(p.code), el('b',null,p.code+' — '+p.name));
+    top.append(who, el('span','qty',p.qty));
     const tags = el('div','tags');
     tags.append(p.qty===0 ? el('span','tag','مش في المخزن') : p.qty===1 ? el('span','tag red','فاضل قطعة واحدة') : p.qty<=3 ? el('span','tag warn','قرب يخلص') : el('span','tag green','متوفر'));
     const rs = reserved(p.code, Infinity);
@@ -266,7 +271,7 @@ function card(r){
   }
   c.append(top, tags);
   const p = prod(r.product_code);
-  c.append(el('p',null,(r.product_code ? r.product_code+(p?' — '+p.name:'') : 'بدون كود')+' × '+r.qty));
+  const item = el('div','who'); item.append(thumb(r.product_code), el('span',null,(r.product_code ? r.product_code+(p?' — '+p.name:'') : 'بدون كود')+' × '+r.qty)); c.append(item);
   if (r.details) c.append(el('p',null,r.details));
   const contact = el('p'), tel = el('a',null,r.customer_phone); tel.href = 'tel:'+latin(r.customer_phone); tel.dir='ltr';
   const wa = el('a',null,'واتساب'); wa.href = 'https://wa.me/'+latin(r.customer_phone).replace(/\D/g,'').replace(/^0/,'20'); wa.target='_blank'; wa.rel='noopener';
@@ -348,7 +353,7 @@ async function undo(r){
 function fillStock(){
   const s = $('addp').elements.code, v = s.value;
   s.replaceChildren(new Option('اختار المنتج',''), ...prods.map(p => new Option(p.code+' — '+p.name+' (دلوقتي '+p.qty+')', p.code)));
-  s.value = v;
+  s.value = v; preview(s);
 }
 function fillPick(){
   const v = F.pick.value;
@@ -358,7 +363,7 @@ function fillPick(){
 }
 function syncForm(){
   const stock = F.order_type.value==='stock';
-  $('pickbox').hidden = !stock; $('codebox').hidden = stock; F.pick.required = stock;
+  $('pickbox').hidden = !stock; $('codebox').hidden = stock; F.pick.required = stock; preview(F.pick);
   const c = F.pick.value, a = $('avail');
   a.hidden = !stock || !c;
   if (!a.hidden) { const n = free(c, editing ? editing.id : Infinity), want = Number(F.qty.value)||1;
@@ -387,6 +392,7 @@ form.onsubmit = async e => { e.preventDefault(); $('save').disabled = true;
   $('save').disabled = false;
   if (error) { toast('ما اتحفظش: '+error.message); return; }
   resetForm(); await load(); };
+$('addp').elements.code.onchange = e => preview(e.target);
 $('addp').onsubmit = async e => { e.preventDefault(); const f = e.target, b = f.querySelector('button'), x = f.elements;
   const p = prod(x.code.value); if (!p) return; b.disabled = true;
   await setQty(p, Number(x.qty.value)); b.disabled = false; f.reset(); };

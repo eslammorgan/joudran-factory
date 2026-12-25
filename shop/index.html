@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>جدران | ديكور خشب وأكريليك</title>
+<style>
+:root{--bg:#06101f;--panel:#0d1b30;--panel2:#12243f;--line:rgba(255,255,255,.09);--blue:#4a98d0;--blue2:#6fb8ee;--gold:#e3bc62;--ink:#fff;--mute:#93a4ba;--grad:linear-gradient(90deg,#3787c4,#62aee4)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px;color-scheme:dark}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;overflow-x:hidden}
+h1,h2,h3{line-height:1.35;font-weight:800}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.hp{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;padding:0;border:0}
+.btn:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:2px solid var(--blue2);outline-offset:3px}
+
+header{position:fixed;inset:0 0 auto;z-index:20;background:rgba(4,11,23,.86);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:space-between;padding:14px 5vw;gap:12px;transition:padding .3s,box-shadow .3s;animation:down .8s ease}
+header.scrolled{padding:7px 5vw;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+header img{height:48px;display:block;transition:transform .3s}
+header a:hover img{transform:scale(1.07)}
+.end{display:flex;align-items:center;gap:22px}
+nav{display:flex;gap:14px;align-items:center}
+nav a{position:relative;z-index:0;color:#fff;opacity:.75;text-decoration:none;font-size:15px;font-weight:700;white-space:nowrap;padding:6px 14px;transition:.3s}
+nav a:not(.pill):before{content:"";position:absolute;inset:0;background:var(--blue);opacity:0;transform:skewX(-12deg);border-radius:4px;z-index:-1;transition:.3s}
+nav a:hover{opacity:1}nav a:hover:before{opacity:1}
+nav a.active{opacity:1}
+nav a.active:not(.pill):after{content:"";position:absolute;bottom:-7px;right:50%;transform:translateX(50%);width:28px;height:3px;border-radius:3px;background:var(--blue)}
+nav a.pill{opacity:1;background:var(--grad);border-radius:30px;padding:9px 24px}
+nav a.pill:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(74,152,208,.45)}
+#menu{display:none;background:none;border:0;font-size:26px}
+#cartBtn{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:50%;width:46px;height:46px;display:grid;place-items:center;transition:.3s}
+#cartBtn:hover{background:var(--blue);transform:translateY(-2px)}
+#cartBtn b{position:absolute;top:-5px;left:-5px;min-width:21px;height:21px;border-radius:11px;background:var(--gold);color:#06101f;font-size:12px;line-height:21px;text-align:center;padding:0 4px}
+
+#hero{position:relative;height:100svh;min-height:580px;overflow:hidden}
+#hero:before{content:"";position:absolute;width:160vmax;height:160vmax;left:50%;top:50%;margin:-80vmax;background:conic-gradient(from 180deg,var(--blue),transparent 60deg,var(--blue) 120deg,transparent 180deg,var(--blue) 240deg,transparent 300deg,var(--blue));opacity:.2;animation:spin 24s linear infinite}
+#hero:after{content:"";position:absolute;inset:0;background:radial-gradient(circle,transparent 10%,rgba(6,16,31,.7) 65%,var(--bg) 100%)}
+#grid{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;z-index:1}
+.badge{position:absolute;z-index:2;top:92px;right:50%;transform:translateX(50%);white-space:nowrap;overflow:hidden;padding:5px 20px;border:1px solid var(--blue);border-radius:30px;background:rgba(74,152,208,.12);color:var(--blue2);font-size:12px;font-weight:700;pointer-events:none}
+.badge:after{content:"";position:absolute;top:0;bottom:0;width:40px;background:linear-gradient(90deg,transparent,rgba(111,184,238,.5),transparent);animation:shimmer 3s infinite}
+.cta{position:absolute;z-index:2;bottom:max(86px,9vh);inset-inline:0;display:flex;justify-content:center;gap:14px;pointer-events:none}
+.mouse{position:absolute;z-index:2;bottom:20px;right:50%;margin-right:-13px;width:26px;height:42px;border:2px solid rgba(255,255,255,.3);border-radius:20px;pointer-events:none}
+.mouse:after{content:"";position:absolute;top:8px;right:8px;width:6px;height:6px;border-radius:50%;background:var(--blue2);animation:dot 1.8s infinite}
+
+.btn{pointer-events:auto;position:relative;overflow:hidden;z-index:0;display:inline-block;padding:13px 36px;border:1px solid transparent;border-radius:40px;background:var(--grad);color:#fff;text-decoration:none;font-weight:800;text-align:center;transition:transform .3s,box-shadow .3s,background .3s}
+.btn:before{content:"";position:absolute;z-index:-1;top:50%;left:50%;width:0;height:0;border-radius:50%;background:rgba(255,255,255,.22);transform:translate(-50%,-50%);transition:width .5s,height .5s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(74,152,208,.4)}
+.btn:hover:before{width:600px;height:600px}
+.btn.alt{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.3);backdrop-filter:blur(8px)}
+.btn.alt:hover{border-color:var(--blue2);box-shadow:none}
+
+section{padding:90px 5vw 30px}
+.head{text-align:center;margin-bottom:44px}
+.head h2{font-size:clamp(32px,4.5vw,50px)}
+.head h2:after{content:"";display:block;width:60px;height:4px;border-radius:4px;background:var(--grad);margin:12px auto 0}
+.head p{color:var(--mute);margin-top:12px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;max-width:1240px;margin:auto}
+.card{position:relative;background:linear-gradient(150deg,var(--panel2),#0a1628);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-align:start;display:flex;flex-direction:column;transition:transform .4s,box-shadow .4s,border-color .4s,opacity .6s}
+.card:hover{transform:translateY(-8px);border-color:rgba(74,152,208,.6);box-shadow:0 20px 40px rgba(74,152,208,.22)}
+.card .ph{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;background:var(--panel2)}
+.card .ph:after{content:"";position:absolute;inset:0;background:linear-gradient(45deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translateX(-100%);transition:transform .8s}
+.card:hover .ph:after{transform:translateX(100%)}
+.card img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.card:hover img{transform:scale(1.08)}
+.card .t{display:block;padding:16px 18px 20px;flex:1}
+.tag{display:inline-block;background:var(--blue);border-radius:20px;padding:0 12px;font-size:11px;font-weight:700;margin-bottom:8px}
+.card h3{font-size:18px}
+.sub{display:block;color:var(--mute);font-size:12px;margin:2px 0 8px}
+.price{display:block;color:var(--blue2);font-weight:800;font-size:20px}
+.card.rv{opacity:0;transform:translateY(30px)}
+
+.filters{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;margin-bottom:36px}
+.chip{border:1px solid var(--mute);border-radius:30px;background:none;color:var(--mute);padding:9px 34px;font-weight:700;transition:.3s}
+.chip[aria-pressed=true],.chip:hover{background:var(--grad);border-color:transparent;color:#fff;transform:translateY(-2px)}
+
+.cols{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;max-width:1100px;margin:auto;align-items:stretch}
+.box{background:linear-gradient(150deg,var(--panel),#091527);border:1px solid var(--line);border-radius:22px;padding:32px}
+form{display:grid;gap:16px}
+label{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--mute)}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.05);color:#fff;padding:11px 16px;font-size:16px;transition:border-color .3s,box-shadow .3s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px rgba(74,152,208,.25)}
+option{background:var(--panel2)}
+input[type=file]{font-size:14px;border-style:dashed}
+input[type=file]::file-selector-button{border:0;border-radius:20px;background:var(--blue);color:#fff;padding:5px 16px;margin-inline-end:10px;font:inherit;font-weight:700}
+.steps{display:grid;gap:26px;align-content:center}
+.step{display:flex;gap:16px;align-items:flex-start}
+.ico{flex:none;width:52px;height:52px;border-radius:16px;background:var(--grad);display:grid;place-items:center;font-weight:800;font-size:20px}
+.step h3{font-size:18px}.step p{color:var(--mute)}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px}
+.thumbs div{position:relative}
+.thumbs img{width:78px;height:78px;object-fit:cover;display:block;border-radius:12px;border:2px solid var(--line)}
+.thumbs button{position:absolute;top:-6px;left:-6px;border:0;border-radius:50%;background:#c0392b;width:24px;height:24px;line-height:1}
+.msg{display:block;font-weight:700;color:var(--blue2)}
+.err{color:#ff8b80;font-size:14px;font-weight:700}
+.about{max-width:820px;margin:auto;text-align:center;font-size:19px;color:#c8d5e6;padding:40px}
+
+footer{padding:90px 5vw 30px;text-align:center;color:var(--mute)}
+footer .box{max-width:520px;margin:0 auto 30px}
+.social{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.social .wa{grid-column:1/-1;background:#1f9d55}
+.social .wa:hover{box-shadow:0 14px 30px rgba(31,157,85,.4)}
+footer .social a{color:#fff}
+footer h2{color:#fff;font-size:30px;margin-bottom:18px}
+footer img{height:100px;margin-bottom:18px}
+.call{display:flex;align-items:center;gap:16px;text-align:start;text-decoration:none;color:#fff;font-weight:800;font-size:22px;justify-content:center}
+.call small{display:block;color:var(--mute);font-size:13px}
+footer .links{display:flex;justify-content:center;flex-wrap:wrap;gap:24px;margin:18px 0 26px}
+footer .links a{color:var(--mute);text-decoration:none;transition:.3s}
+footer .links a:hover{color:var(--blue2)}
+
+#bag{position:fixed;bottom:18px;left:18px;z-index:19;border:0;border-radius:40px;background:var(--gold);color:#06101f;font-weight:800;padding:13px 28px;box-shadow:0 10px 26px rgba(0,0,0,.45);transition:transform .3s}
+#bag:hover{transform:translateY(-3px)}
+dialog{border:1px solid var(--line);border-radius:22px;padding:0;margin:auto;width:min(920px,94vw);max-height:90svh;background:var(--panel);color:#fff}
+dialog::backdrop{background:rgba(2,8,18,.8);backdrop-filter:blur(5px)}
+.x{position:sticky;top:12px;float:left;margin:12px 0 0 12px;z-index:2;border:1px solid var(--line);border-radius:50%;background:rgba(6,16,31,.85);width:40px;height:40px;font-size:22px;line-height:1;transition:.3s}
+.x:hover{background:var(--blue);transform:rotate(90deg)}
+.pm{display:grid;grid-template-columns:1fr 1fr;clear:both}
+.pm>div{padding:22px;min-width:0}
+.pm .main{width:100%;max-height:62svh;object-fit:contain;border-radius:16px;margin-bottom:10px}
+.pm .thumbs img{cursor:pointer}
+.pm h2{font-size:28px;margin-bottom:8px}
+.pm p{color:var(--mute)}.pm p b{color:#fff}
+.opts{display:flex;gap:12px;margin:18px 0}
+.pm .btn{width:100%}
+#cartBox{padding:20px;clear:both}
+#cartBox h2{margin-bottom:14px}
+.line{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:10px}
+.line img{width:64px;height:64px;object-fit:cover;border-radius:12px}
+.line span{flex:1;font-weight:700;font-size:15px}
+.line span small{display:block;color:var(--mute);font-weight:400}
+.line>b{white-space:nowrap;color:var(--blue2)}
+.qty{display:inline-flex;align-items:center;gap:2px;margin-top:6px;border:1px solid var(--line);border-radius:30px;padding:2px}
+.qty button{width:30px;height:30px;border:0;border-radius:50%;background:var(--panel2);font-size:18px;line-height:1;transition:.2s}
+.qty button:hover{background:var(--blue)}
+.qty i{font-style:normal;min-width:32px;text-align:center}
+.total{display:flex;justify-content:space-between;font-weight:800;font-size:19px;padding:14px 4px}
+.total span:last-child{color:var(--blue2)}
+.acts{display:grid;gap:10px;margin-top:12px}
+#cartBox form{gap:12px}#cartBox form .btn{width:100%}
+#cartBox small{color:var(--mute)}
+#cart{margin:0 auto 0 0;width:min(420px,92vw);height:100%;max-height:100%;overflow-y:auto;border-width:0 1px 0 0;border-radius:0 24px 24px 0}
+#cart[open]{animation:slide .3s ease}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes down{from{transform:translateY(-100%)}}
+@keyframes slide{from{transform:translateX(-100%)}}
+@keyframes shimmer{from{left:-40px}to{left:110%}}
+@keyframes dot{0%{transform:none;opacity:1}100%{transform:translateY(16px);opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media(max-width:900px){
+ .grid{grid-template-columns:repeat(2,1fr);gap:12px}.cols,.pm{grid-template-columns:1fr}
+ nav{display:none;position:absolute;top:100%;inset-inline:0;background:#040b17;flex-direction:column;padding:18px 5vw 26px;gap:14px}nav.open{display:flex}#menu{display:block}.end{gap:14px}
+ section{padding:64px 4vw 20px}.box{padding:22px}.about{padding:28px 20px}
+ .card .t{padding:12px 12px 16px}.card h3{font-size:14px}.price{font-size:17px}.btn{padding:12px 28px}}
+</style>
+</head>
+<body>
+<header>
+<a href="#hero"><img src="img/logo-light.svg" alt="جدران"></a>
+<div class="end"><nav id="nav"><a href="#top8">المنتجات</a><a href="#design">صمّم قطعتك</a><a href="#about">مين جدران</a><a class="pill" href="#contact">اتواصل معانا</a></nav>
+<button id="cartBtn" aria-label="طلباتك"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.6 12h11.2L21.5 7H6"/><circle cx="9.5" cy="20" r="1.5"/><circle cx="17.5" cy="20" r="1.5"/></svg><b id="badge" hidden></b></button>
+<button id="menu" aria-label="القائمة">☰</button></div>
+</header>
+
+<main>
+<div id="hero"><canvas id="grid" role="img" aria-label="لوجو جدران"></canvas>
+<div class="cta"><a class="btn" href="#top8">تسوّق</a><a class="btn alt" href="#design">صمّم قطعتك</a></div><div class="mouse" aria-hidden="true"></div></div>
+
+<section id="top8"><div class="head"><h2>أهم المنتجات</h2></div><div class="grid" id="best"></div></section>
+
+<section id="cats"><div class="head"><h2>الأقسام</h2></div>
+<div class="filters" id="chips"></div>
+<div class="grid" id="all"></div></section>
+
+<section id="design"><div class="head"><h2>صمّم قطعتك</h2><p>ابعتلنا فكرتك وصورها لو عندك، وهنكلمك.</p></div>
+<div class="cols">
+<form id="custom" class="box" novalidate>
+<input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<label>الاسم<input name="name" autocomplete="name"></label>
+<label>رقم الموبايل<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx"></label>
+<label>فكرتك<textarea name="idea" rows="4" placeholder="عاوز إيه؟ المقاس، اللون، هتتحط فين"></textarea></label>
+<label>صور (اختياري، لحد 5)<input type="file" id="files" accept="image/*" multiple></label>
+<div class="thumbs" id="previews"></div>
+<div class="err" role="alert"></div>
+<button class="btn">ابعت الفكرة</button>
+</form>
+<div class="box steps">
+<div class="step"><div class="ico">1</div><div><h3>ابعت فكرتك</h3><p>اكتب عاوز إيه، وضيف صور لو عندك.</p></div></div>
+<div class="step"><div class="ico">2</div><div><h3>هنكلمك</h3><p>نتفق على رقمك على التصميم والمقاس والسعر.</p></div></div>
+<div class="step"><div class="ico">3</div><div><h3>ننفذ قطعتك</h3><p>بعد ما توافق بنبدأ التنفيذ.</p></div></div>
+</div>
+</div></section>
+
+<section id="about"><div class="head"><h2>مين جدران</h2></div>
+<div class="box about">جدران بتصمم وتنفذ ديكور حائط وقطع ترابيزة من الخشب والأكريليك المقصوص بالليزر. عندنا كتالوج جاهز، وبنعمل كمان قطع مخصوصة على فكرتك.</div></section>
+</main>
+
+<footer id="contact"><div class="box"><h2>اتواصل معانا</h2>
+<a class="call" href="tel:+201553498109"><span class="ico" aria-hidden="true">☎</span><span><small>كلمنا على</small><bdi dir="ltr">01553498109</bdi></span></a>
+<div class="social">
+<a class="btn wa" href="https://wa.me/201553498109" target="_blank" rel="noopener">ابعتلنا على واتساب</a>
+<a class="btn alt" href="https://www.facebook.com/joudrandecorarts" target="_blank" rel="noopener">فيسبوك</a>
+<a class="btn alt" href="https://www.instagram.com/joudrandecorarts/" target="_blank" rel="noopener">انستجرام</a>
+</div></div>
+<img src="img/logo-light.svg" alt="">
+<div class="links"><a href="#top8">المنتجات</a><a href="#design">صمّم قطعتك</a><a href="#about">مين جدران</a>
+<a href="https://eslammorgan.github.io/joudran-factory/privacy.html" target="_blank" rel="noopener">الخصوصية</a>
+<a href="https://eslammorgan.github.io/joudran-factory/terms.html" target="_blank" rel="noopener">الشروط</a></div>
+<small>© جدران Joudran</small></footer>
+
+<button id="bag" hidden></button>
+<dialog id="product"><button class="x" aria-label="قفل">×</button><div class="pm" id="pm"></div></dialog>
+<dialog id="cart"><button class="x" aria-label="قفل">×</button><div id="cartBox">
+<h2 id="cartTitle">طلباتك</h2><div id="summary"><div id="lines"></div></div>
+<p class="msg" id="done" hidden></p>
+<form id="order" novalidate hidden>
+<input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="total"><span>الإجمالي</span><span id="total2"></span></div>
+<label>الاسم<input name="name" autocomplete="name"></label>
+<label>رقم الموبايل<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx"></label>
+<label>المحافظة<select name="gov"><option value="">اختار</option></select></label>
+<label>العنوان<textarea name="address" rows="2"></textarea></label>
+<label>ملاحظات (اختياري)<input name="notes"></label>
+<small>مصاريف الشحن مش داخلة في السعر، وشركة الشحن بتبلغك بيها.</small>
+<div class="err" role="alert"></div>
+<button class="btn">أكد الطلب</button>
+<button type="button" class="btn alt" id="back">رجوع للملخص</button>
+</form>
+<div class="acts"><button type="button" class="btn" id="buy">شراء</button><button type="button" class="btn alt" id="more">كمل تسوق</button></div>
+</div></dialog>
+
+<script>
+const LOGO={"w": 555, "h": 564, "dark": "M459.4 421.9C459.3 421.8 459.3 413.9 459.2 404.4L459.2 387.2L477.0 387.2L494.7 387.2L494.7 404.4C494.7 413.9 494.7 421.8 494.5 421.9C494.2 422.2 459.7 422.2 459.4 421.9ZM175.2 421.4C175.0 421.1 175.0 385.1 175.2 384.3L175.3 383.8L205.1 383.7L234.8 383.6L235.2 383.2C235.5 382.8 235.6 376.1 235.8 361.3C235.9 349.5 236.2 331.1 236.4 320.3C236.5 309.6 236.7 280.0 236.7 254.5L236.6 208.2L237.1 208.0C237.4 207.9 245.5 207.9 255.2 207.9L272.7 208.0L272.6 314.4C272.6 372.9 272.5 421.0 272.4 421.2L272.3 421.7L223.8 421.7C197.2 421.7 175.3 421.5 175.2 421.4ZM1.2 359.2C1.1 359.0 1.0 338.3 1.1 313.2L1.2 267.5L19.8 267.4C34.4 267.3 38.5 267.4 38.9 267.7L39.4 268.1L39.3 294.4C39.2 312.2 39.3 320.7 39.5 321.0C39.7 321.2 52.6 321.3 79.3 321.3L118.8 321.4L119.0 263.9L119.2 206.5L137.5 206.5L155.8 206.5L155.9 221.8C156.0 230.3 155.9 249.1 155.7 263.7C155.4 283.4 154.9 355.8 155.0 359.2C155.0 359.6 139.4 359.7 78.2 359.7C17.0 359.7 1.3 359.6 1.2 359.2ZM177.3 359.1C176.9 358.6 176.9 142.6 177.3 142.4C177.5 142.3 185.9 142.2 196.1 142.3L214.5 142.5L214.4 250.8C214.4 310.4 214.3 359.2 214.2 359.2C214.1 359.3 205.9 359.4 195.8 359.4C182.9 359.5 177.5 359.4 177.3 359.1ZM290.1 358.5C290.1 358.3 290.0 349.9 290.1 339.8L290.2 321.5L328.5 321.3L366.8 321.2L366.9 288.4L367.0 255.7L366.4 253.4C365.0 248.5 362.8 245.4 359.1 243.3C355.7 241.3 356.1 241.3 321.7 241.4C304.4 241.4 290.2 241.3 290.1 241.2C289.9 241.0 290.0 206.7 290.2 206.3C290.4 205.9 365.3 205.9 369.0 206.4C374.7 207.0 375.7 207.2 379.5 208.6C381.2 209.2 385.2 211.2 386.5 212.0C387.1 212.4 387.7 212.8 388.0 212.9C388.8 213.3 392.1 215.8 393.9 217.5C395.5 219.1 398.7 223.0 399.1 224.0C399.2 224.3 399.6 225.0 400.0 225.5C401.6 228.0 403.5 232.6 404.5 236.2C404.8 237.3 405.2 238.6 405.4 239.2C406.1 241.8 406.3 249.4 406.3 284.1C406.3 305.7 406.5 321.0 406.6 321.1C407.0 321.3 519.7 321.4 519.9 321.2C519.9 321.2 520.0 306.0 520.0 287.5L520.1 253.8L519.4 251.8C519.0 250.7 518.5 249.3 518.1 248.7C517.3 247.0 514.4 244.3 512.5 243.4C511.6 243.0 510.5 242.5 510.2 242.2C509.1 241.6 498.0 241.4 462.2 241.5L428.2 241.5L428.2 223.8L428.2 206.2L472.4 206.1C500.7 206.0 517.9 206.1 520.1 206.3C525.1 206.8 527.5 207.2 528.3 207.6C528.6 207.8 529.2 208.0 529.5 208.0C530.3 208.0 535.9 210.7 537.9 212.1C541.2 214.3 546.3 219.2 548.2 222.1C550.9 226.1 554.0 233.4 554.0 235.7C554.0 236.2 554.2 236.8 554.5 237.2L555.0 237.8L555.0 298.3L555.0 358.8L422.6 358.8C334.7 358.8 290.2 358.7 290.1 358.5ZM61.2 243.2C61.1 243.0 61.0 235.1 61.1 225.7L61.2 208.5L77.9 208.4C91.2 208.3 94.7 208.4 94.7 208.7C94.7 209.0 94.7 216.7 94.7 225.8C94.7 235.0 94.7 242.8 94.7 243.1L94.7 243.7L78.0 243.7C65.0 243.7 61.3 243.6 61.2 243.2Z", "light": "M0.9 473.2C0.9 423.3 0.9 382.3 1.0 382.1L1.2 381.6L19.5 381.7L37.8 381.7L38.2 382.1C38.4 382.4 38.5 407.5 38.6 455.2C38.7 495.1 38.8 527.9 39.0 528.1C39.1 528.2 147.1 528.3 279.0 528.3L518.8 528.2L519.0 457.0L519.2 385.8L536.5 385.8L553.8 385.8L554.0 474.0C554.1 522.5 554.1 562.6 554.1 563.1L554.0 564.0L277.5 564.0L1.0 564.0L0.9 473.2ZM61.5 505.5L61.0 505.0L61.0 444.0L61.0 383.0L78.8 383.1L96.7 383.2L96.7 425.0C96.7 448.1 96.7 467.2 96.9 467.5L97.1 468.0L276.8 468.0C375.7 468.0 456.8 467.9 457.1 467.8L457.7 467.6L457.7 452.3C457.7 440.4 457.8 437.0 458.1 437.0C458.3 436.9 466.9 436.9 477.3 436.9L496.0 437.0L495.9 471.4L495.8 505.8L278.9 505.9L62.0 506.0L61.5 505.5ZM459.0 422.0C458.8 421.6 458.7 420.5 458.8 419.6L458.9 417.8L458.9 419.7C459.0 420.7 459.2 421.7 459.4 421.9C459.9 422.3 494.0 422.2 494.7 421.8C494.9 421.7 495.0 421.7 494.9 422.0L494.8 422.5L477.1 422.6L459.4 422.7L459.0 422.0ZM175.0 421.8C175.0 421.6 196.9 421.5 223.6 421.6C259.7 421.6 272.2 421.6 272.4 421.3C272.5 421.1 272.6 373.0 272.6 314.5L272.7 208.0L255.2 207.9C245.5 207.9 237.4 207.9 237.1 208.0L236.6 208.2L236.7 254.5C236.7 280.0 236.5 309.6 236.4 320.3C236.2 331.1 235.9 349.5 235.8 361.3C235.6 376.1 235.5 382.8 235.2 383.2L234.8 383.6L205.1 383.7L175.3 383.8L175.1 384.6C175.0 385.1 175.0 388.7 175.1 392.6C175.2 396.6 175.2 404.6 175.0 410.5L174.8 421.2L174.7 402.7C174.7 392.5 174.8 384.0 174.9 383.8C175.1 383.5 182.4 383.4 204.7 383.3C221.0 383.3 234.4 383.1 234.6 383.0C235.2 382.6 235.8 335.7 236.0 272.6C236.1 237.1 236.3 207.9 236.4 207.8C236.7 207.5 270.7 207.4 272.3 207.6L273.0 207.7L272.9 314.8L272.8 421.8L223.9 421.9C197.0 422.0 175.0 421.9 175.0 421.8ZM289.9 420.8C289.6 420.6 289.5 415.4 289.7 402.7L289.8 384.8L363.3 384.8L436.8 384.8L436.9 402.9C437.0 412.9 436.9 421.0 436.8 421.0C331.0 421.2 290.2 421.1 289.9 420.8ZM494.8 406.0C494.8 399.3 494.9 396.6 494.9 399.9C495.0 403.3 495.0 408.7 494.9 412.1C494.9 415.4 494.8 412.7 494.8 406.0ZM458.9 402.6C458.8 394.3 458.8 387.3 458.9 387.1C459.0 386.8 462.3 386.7 473.8 386.6C481.9 386.6 489.6 386.5 491.0 386.5C493.6 386.3 495.0 386.5 495.0 386.9C495.0 387.1 486.9 387.2 477.1 387.2L459.2 387.2L459.3 402.4C459.4 410.8 459.3 417.7 459.3 417.7C459.2 417.7 459.0 410.9 458.9 402.6ZM0.9 359.5C0.6 358.8 0.6 268.2 0.9 267.5L1.1 267.0L20.0 267.0L38.9 267.0L39.3 267.4C39.6 267.8 39.7 275.5 39.7 294.4L39.8 320.8L79.1 320.9C110.4 321.0 118.5 320.9 118.7 320.6C119.0 320.3 119.0 320.3 118.9 320.8L118.8 321.4L79.3 321.3C52.6 321.3 39.7 321.2 39.5 321.0C39.3 320.7 39.2 312.2 39.3 294.4L39.4 268.1L38.9 267.7C38.5 267.4 34.4 267.3 19.8 267.4L1.2 267.5L1.2 313.5L1.2 359.5L78.1 359.6C139.5 359.7 155.0 359.6 155.0 359.3C154.9 355.5 155.5 278.6 155.7 268.2C155.8 260.1 155.8 276.9 155.8 306.5C155.7 335.5 155.6 359.4 155.5 359.6C155.4 359.9 139.6 360.0 78.2 360.0L1.1 360.0L0.9 359.5ZM177.0 359.5C176.7 359.2 176.6 334.2 176.6 250.8C176.6 191.2 176.7 142.4 176.7 142.2C176.7 142.1 176.9 142.0 177.2 142.0C177.7 142.0 177.7 142.1 177.4 142.3L177.0 142.5L177.0 250.7C177.0 310.1 177.1 358.9 177.3 359.1C177.5 359.3 213.9 359.5 214.2 359.2C214.3 359.2 214.4 310.4 214.4 250.8L214.5 142.5L196.2 142.3L177.8 142.2L196.3 142.2L214.8 142.2L214.9 250.4C215.0 324.7 214.9 358.9 214.7 359.4L214.3 360.0L195.9 360.0L177.4 360.0L177.0 359.5ZM289.9 358.9C289.4 358.6 289.2 322.6 289.7 321.7L290.0 321.0L328.3 320.9L366.5 320.8L366.6 289.7C366.7 257.1 366.6 254.8 365.3 251.2C363.7 247.1 360.7 244.0 356.8 242.7L354.9 242.0L322.5 242.0C297.8 242.0 290.0 241.9 289.7 241.6C289.4 241.3 289.3 236.9 289.3 223.8L289.3 206.4L290.0 206.0C290.4 205.8 292.5 205.7 295.4 205.8L300.2 205.9L295.3 205.9C292.6 206.0 290.3 206.1 290.2 206.3C290.0 206.7 289.9 241.0 290.1 241.2C290.2 241.3 304.4 241.4 321.7 241.4C356.1 241.3 355.7 241.3 359.1 243.3C362.8 245.4 365.0 248.5 366.4 253.4L367.0 255.7L366.9 288.4L366.8 321.2L328.5 321.3L290.2 321.5L290.2 340.2L290.2 358.8L358.5 358.8C396.1 358.7 431.1 358.8 436.3 358.9C441.6 359.1 410.8 359.2 368.1 359.2C325.3 359.2 290.1 359.1 289.9 358.9ZM446.2 358.9C446.3 358.8 451.2 358.7 457.0 358.7C462.9 358.7 467.6 358.9 467.5 358.9C467.2 359.2 446.1 359.2 446.2 358.9ZM475.0 359.0C480.6 358.7 525.8 358.7 525.5 358.9C525.5 359.0 512.9 359.1 497.6 359.1C482.3 359.2 472.2 359.1 475.0 359.0ZM526.2 359.0C526.0 358.7 554.6 358.8 554.9 359.1C555.0 359.2 548.6 359.3 540.7 359.3C532.8 359.3 526.3 359.2 526.2 359.0ZM406.8 321.2L406.3 321.0L406.3 284.1C406.3 249.4 406.1 241.8 405.4 239.2C405.2 238.6 404.8 237.3 404.5 236.2C403.5 232.6 401.6 228.0 400.0 225.5C399.6 225.0 399.2 224.3 399.1 224.0C398.7 223.0 395.5 219.1 393.9 217.5C392.1 215.8 388.8 213.3 388.0 212.9C387.7 212.8 387.1 212.4 386.5 212.0C385.3 211.2 381.2 209.2 379.7 208.7C379.1 208.4 378.7 208.2 378.8 208.1C379.3 207.6 384.4 210.1 388.7 212.9C391.3 214.6 398.0 220.9 398.0 221.6C398.0 221.8 398.2 222.2 398.4 222.4C399.1 223.1 401.2 226.7 402.3 229.0C404.7 234.4 405.5 237.2 406.3 243.5L407.0 248.2L407.0 284.6L407.0 321.0L463.2 320.9L519.5 320.8L519.5 287.3C519.5 262.1 519.4 253.4 519.1 252.1C518.9 251.1 518.2 249.5 517.6 248.6C516.4 246.7 513.6 244.0 512.8 244.0C512.6 244.0 512.2 243.8 512.0 243.5C511.3 242.7 511.9 242.9 513.9 244.2C516.6 246.0 518.2 248.3 519.4 251.8L520.1 253.8L520.0 287.5C520.0 306.0 519.9 321.2 519.7 321.3C519.0 321.5 407.2 321.5 406.8 321.2ZM118.7 263.6C118.7 232.5 118.8 206.8 118.9 206.5L119.1 206.0L137.5 206.0L156.0 206.0L156.4 206.7C156.6 207.2 156.7 209.5 156.5 214.6C156.4 218.6 156.3 229.0 156.3 237.8L156.2 253.8L156.0 230.2L155.8 206.5L137.5 206.5L119.2 206.5L119.0 263.3L118.8 320.2L118.7 263.6ZM60.9 243.5C60.6 242.8 60.6 209.2 60.9 208.5L61.1 208.0L78.0 208.0L95.0 208.0L95.0 208.6C95.0 209.0 94.9 209.0 94.7 208.7C94.5 208.4 90.9 208.3 77.8 208.4L61.2 208.5L61.2 226.0L61.2 243.5L77.9 243.6L94.6 243.7L94.8 243.1C94.9 242.6 94.9 242.6 94.9 243.2L94.8 243.8L77.9 243.9L61.1 244.0L60.9 243.5ZM509.7 242.6C509.4 242.3 500.5 242.1 468.6 242.0L427.8 241.8L427.7 224.0C427.7 210.0 427.7 206.2 428.1 205.9C428.3 205.8 431.1 205.7 434.3 205.7L440.2 205.8L434.2 206.0L428.2 206.2L428.2 223.8L428.2 241.5L462.2 241.5C500.5 241.4 509.0 241.6 510.5 242.4L511.5 243.0L510.8 243.0C510.4 243.0 509.9 242.8 509.7 242.6ZM94.8 227.2C94.8 219.1 94.9 215.8 94.9 219.9C95.0 224.0 95.0 230.6 94.9 234.6C94.9 238.6 94.8 235.2 94.8 227.2ZM1.2 240.8C1.1 240.7 1.0 186.4 1.0 120.3L1.0 -0.0L278.0 -0.0L555.0 0.0L555.0 92.3L555.0 184.7L537.1 184.6L519.2 184.5L519.1 110.2L519.0 36.0L278.2 36.1L37.5 36.2L37.5 83.2C37.4 109.0 37.3 155.1 37.2 185.5L37.0 240.8L19.2 240.9C9.4 241.0 1.4 240.9 1.2 240.8ZM554.4 237.1C554.2 236.7 554.0 236.0 554.0 235.6C554.0 233.4 550.8 226.0 548.2 222.1C546.3 219.2 541.2 214.3 537.9 212.1C536.0 210.8 530.3 208.0 529.6 208.0C529.3 208.0 528.6 207.8 528.0 207.5L526.8 207.0L527.7 207.0C528.2 207.0 528.7 207.1 528.8 207.3C528.9 207.4 529.4 207.7 530.0 207.8C533.5 208.5 541.4 213.7 545.2 217.8C547.7 220.5 547.5 220.3 549.8 224.0C551.8 227.4 553.7 231.9 554.1 234.2C554.3 234.9 554.5 235.7 554.7 235.9C554.9 236.1 555.0 236.6 554.9 237.1L554.8 237.8L554.4 237.1ZM353.4 205.8C355.8 205.7 359.6 205.7 361.9 205.8C364.3 205.8 362.3 205.9 357.7 205.9C353.0 205.9 351.1 205.8 353.4 205.8ZM459.2 184.6C459.1 184.4 459.0 164.5 458.9 140.5L458.8 96.8L276.9 96.7C131.5 96.7 95.0 96.7 94.8 97.1C94.8 97.3 94.7 116.5 94.6 139.7L94.5 181.8L77.4 181.8L60.3 181.8L60.3 120.3L60.2 58.8L277.8 58.7C397.6 58.6 495.8 58.6 496.1 58.8L496.7 59.0L496.7 121.8L496.7 184.6L496.1 184.8C495.8 184.9 487.4 185.0 477.5 185.0C463.2 185.0 459.3 184.9 459.2 184.6ZM236.8 178.2C236.7 178.0 236.7 169.9 236.7 160.2L236.8 142.5L336.2 142.4L435.7 142.3L435.7 160.5L435.7 178.7L336.3 178.7C257.2 178.7 236.9 178.6 236.8 178.2Z", "x": [1, 38, 61, 96, 119, 156, 176, 215, 236, 273, 289, 366, 407, 459, 497, 519, 555], "y": [0, 36, 59, 97, 142, 179, 206, 242, 321, 359, 384, 421, 468, 506, 528, 564]}, P=[{"n": 1, "code": "J-01", "name": "قوس ومئذنتين وهلال", "desc": "أكريليك ذهبي عاكس مع تفاصيل فضي، قاعدة ستاند", "size": "35 × 22 سم", "price": 100, "imgs": ["img/1.jpg"], "ramadan": true}, {"n": 2, "code": "J-02", "name": "طقم مغناطيس تلاجة رمضان", "desc": "خشب MDF سمك 3مم مطبوع ألوان مبهجة (فانوس، مدفع، كعبة، نوتة ملاحظات)", "size": "30 × 40 سم (الفرخ)", "price": 65, "imgs": ["img/2.jpg"], "ramadan": true}, {"n": 3, "code": "J-03", "name": "معلقة رمضان يجمعنا", "desc": "خشب MDF سمك 6مم دهان أبيض مع طبقة أكريليك ذهبي عاكس ودلايات متدلية", "size": "45 × 35 سم", "price": 100, "imgs": ["img/3.jpg"], "ramadan": true}, {"n": 4, "code": "J-04", "name": "حروف HOME للحائط", "desc": "خشب MDF سمك 6مم دهان أسود مطفي مع حرف O ذهبي مزين بالورد الصناعي", "size": "15 × 60 سم", "price": 200, "imgs": ["img/4.jpg"], "ramadan": false}, {"n": 5, "code": "J-05", "name": "بارتشن ركن الصلاة", "desc": "خشب MDF سمك 9-12مم مفرغ أرابيسك دهان أبيض مع زخارف ذهبي ورف للمصحف", "size": "120 × 90 سم", "price": 950, "imgs": ["img/5.jpg"], "ramadan": true}, {"n": 6, "code": "J-06", "name": "ركن الصلاة المضيء", "desc": "خشب MDF سمك 9-12مم دهان أبيض مع إضاءة LED مخفية وعبارة حي على الصلاة ورف مصحف", "size": "120 × 100 سم", "price": 1100, "imgs": ["img/6.jpg"], "ramadan": true}, {"n": 7, "code": "J-07", "name": "ديكور RAMADAN بمئذنة وهلال", "desc": "خشب MDF سمك 6مم دهان أبيض مع طبقات أكريليك ذهبي عاكس", "size": "30 × 28 سم", "price": 300, "imgs": ["img/7-1.jpg", "img/7-2.jpg"], "ramadan": true}, {"n": 8, "code": "J-08", "name": "ستاند قوس أرابيسك دهبي", "desc": "خشب MDF سمك 6مم قاعدة بيضاء مع قوس وزخارف مسجد ذهبي", "size": "25 × 15 سم", "price": 250, "imgs": ["img/8-1.jpg", "img/8-2.jpg"], "ramadan": true}, {"n": 9, "code": "J-09", "name": "ستاند مئذنة", "desc": "خشب MDF سمك 6مم دهان أبيض في ذهبي بتصميم قبة ومئذنة مفرغة", "size": "30 × 10 سم", "price": 200, "imgs": ["img/9-1.jpg", "img/9-2.jpg"], "ramadan": true}, {"n": 10, "code": "J-10", "name": "ستاند قوس رمضان مبارك", "desc": "خشب MDF سمك 6مم دهان أبيض مع مخطوطة رمضان مبارك باللون الذهبي", "size": "25 × 15 سم", "price": 250, "imgs": ["img/10-1.jpg", "img/10-2.jpg"], "ramadan": true}, {"n": 11, "code": "J-11", "name": "ستاند قوس إسلامي", "desc": "خشب MDF سمك 6مم دهان أبيض في ذهبي بتصميم مسجد ومخطوطة رمضان", "size": "25 × 15 سم", "price": 250, "imgs": ["img/11-1.jpg", "img/11-2.jpg"], "ramadan": true}, {"n": 12, "code": "J-12", "name": "طقم فوانيس برجية", "desc": "خشب MDF سمك 6مم دهان دوكو مطفي (أبيض، أسود، وردي، أزرق، أوف وايت)", "size": "ارتفاع 35 - 50 سم", "price": 900, "imgs": ["img/12.jpg"], "ramadan": true}, {"n": 13, "code": "J-13", "name": "طقم 3 أقواس متدرجة", "desc": "خشب MDF سمك 6مم دهان أبيض مع مخطوطة رمضان أكريليك ذهبي عاكس", "size": "35 / 25 / 18 سم", "price": 900, "imgs": ["img/13-1.jpg", "img/13-2.jpg"], "ramadan": true}, {"n": 14, "code": "J-14", "name": "طقم 3 براويز أقواس", "desc": "خشب MDF سمك 6-9مم دهان أبيض مع إطار داخلي أكريليك ذهبي عاكس", "size": "35 / 25 / 18 سم", "price": 900, "imgs": ["img/14-1.jpg", "img/14-2.jpg"], "ramadan": true}, {"n": 15, "code": "J-15", "name": "معلقة قوس أرابيسك وتنورة", "desc": "خشب MDF سمك 6مم دهان أبيض مع طبقة أكريليك ذهبي عاكس ودلاية تنورة وفانوسين", "size": "45 × 30 سم", "price": 100, "imgs": ["img/15.jpg"], "ramadan": true}];
+const $=s=>document.querySelector(s);
+const API='https://dpbljvtvrxwgxwkhdxfg.supabase.co', KEY='sb_publishable_PXo-QARZRC7RmHAb5URh9Q_xo0up3BP';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const money=v=>v.toLocaleString('en-US')+' ج.م';
+
+/* hero */
+(()=>{
+const cv=$('#grid'),ctx=cv.getContext('2d'),dark=new Path2D(LOGO.dark),light=new Path2D(LOGO.light);
+let base,alt,xs,ys,W,H,dpr,cells=new Map(),last='',idleAt=0;
+function layer(bg,cl,cd,line,box){
+ const c=document.createElement('canvas');c.width=W*dpr;c.height=H*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);
+ if(bg){g.fillStyle=bg;g.fillRect(0,0,W,H)}
+ g.translate(box.x,box.y);g.scale(box.s,box.s);g.fillStyle=cl;g.fill(light,'evenodd');g.fillStyle=cd;g.fill(dark,'evenodd');return c}
+function lines(edges,off,s,len){
+ const out=[];for(let i=0;i<edges.length;i++){out.push(edges[i]);const n=edges[i+1];
+  if(n!==undefined){const k=Math.ceil((n-edges[i])/34);for(let j=1;j<k;j++)out.push(edges[i]+(n-edges[i])*j/k)}}
+ const a=out.map(v=>off+v*s),step=29.5*s;
+ for(let v=a[0]-step;v>-step;v-=step)a.unshift(v);
+ for(let v=a[a.length-1]+step;v<len+step;v+=step)a.push(v);return a}
+function size(){
+ W=cv.clientWidth;H=cv.clientHeight;dpr=Math.min(devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;
+ const s=Math.min(W*.84/LOGO.w,(H-295)/LOGO.h,1.05),box={s,x:(W-LOGO.w*s)/2,y:138+(H-290-LOGO.h*s)/2};
+ xs=lines(LOGO.x,box.x,s,W);ys=lines(LOGO.y,box.y,s,H);
+ base=layer(null,'#4a98d0','#ffffff','rgba(255,255,255,.06)',box);
+ alt=layer('#173a63','#e3bc62','#f6dc9a','rgba(255,255,255,.18)',box);cells.clear()}
+const idx=(a,v)=>{for(let i=0;i<a.length-1;i++)if(v>=a[i]&&v<a[i+1])return i;return -1};
+function hit(x,y){
+ const i=idx(xs,x),j=idx(ys,y);if(i<0||j<0||last===i+','+j)return;last=i+','+j;
+ cells.set(last,1.6);
+ for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if((a||b)&&Math.random()<.5&&i+a>=0&&j+b>=0){const k=(i+a)+','+(j+b);cells.set(k,Math.max(cells.get(k)||0,.6+Math.random()*.7))}}
+const at=(cx,cy)=>{const r=cv.getBoundingClientRect();idleAt=performance.now()+2500;hit(cx-r.left,cy-r.top)};
+cv.addEventListener('pointermove',e=>at(e.clientX,e.clientY));
+cv.addEventListener('pointerdown',e=>at(e.clientX,e.clientY));
+cv.addEventListener('touchmove',e=>at(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let prev=performance.now();
+function frame(t){
+ const dt=Math.min(t-prev,50);prev=t;
+ if(!still&&t>idleAt)hit(W/2+Math.sin(t/1300)*Math.min(W*.4,300),H/2-30+Math.sin(t/870)*H*.24);
+ ctx.globalAlpha=1;ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(base,0,0);
+ for(const [k,v] of cells){
+  const nv=v-dt/900;if(nv<=0){cells.delete(k);continue}cells.set(k,nv);
+  const [i,j]=k.split(',').map(Number);if(i>=xs.length-1||j>=ys.length-1)continue;
+  const x=Math.round(xs[i]*dpr),y=Math.round(ys[j]*dpr),w=Math.round(xs[i+1]*dpr)-x,h=Math.round(ys[j+1]*dpr)-y;
+  const sx=Math.max(x,0),sy=Math.max(y,0),sw=Math.min(x+w,cv.width)-sx,sh=Math.min(y+h,cv.height)-sy;
+  if(sw>0&&sh>0){ctx.globalAlpha=Math.min(nv,1);ctx.drawImage(alt,sx,sy,sw,sh,sx,sy,sw,sh)}}
+ requestAnimationFrame(frame)}
+new ResizeObserver(size).observe(cv);size();requestAnimationFrame(frame);
+})();
+
+/* products */
+const FEAT=[1,7,3,5,13,10,4,12];
+let items=P.map(p=>({code:'J-'+String(p.n).padStart(2,'0'),name:p.name,category:p.ramadan?'رمضان':'ديكور',price:p.price,size:p.size,description:p.desc,images:p.imgs,colors:p.n===12?['أبيض','أسود','وردي','أزرق','أوف وايت']:[],featured_rank:FEAT.indexOf(p.n)+1||null}));
+let cat='رمضان',show;
+const card=p=>`<button class="card" data-code="${esc(p.code)}"><span class="ph"><img loading="lazy" src="${esc(p.images[0]||'img/logo.svg')}" alt="${esc(p.name)}"></span><span class="t"><span class="tag">${esc(p.category)}</span><h3>${esc(p.name)}</h3>${p.size?`<span class="sub">المقاس: ${esc(p.size)}</span>`:''}<span class="price">${money(p.price)}</span></span></button>`;
+function reveal(){if(show)document.querySelectorAll('.card:not([data-seen])').forEach(c=>{c.dataset.seen=1;c.classList.add('rv');show.observe(c)})}
+function renderAll(){
+ const cats=[...new Set(items.map(p=>p.category))].sort((a,b)=>(b==='رمضان')-(a==='رمضان'));
+ if(!cats.includes(cat))cat=cats[0];
+ $('#chips').innerHTML=cats.map(c=>`<button type="button" class="chip" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+ $('#all').innerHTML=items.filter(p=>p.category===cat).map(card).join('');reveal()}
+function render(){
+ $('#best').innerHTML=items.filter(p=>p.featured_rank).sort((a,b)=>a.featured_rank-b.featured_rank).slice(0,8).map(card).join('');renderAll()}
+$('#chips').onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;renderAll()}};
+const cart=[];
+render();
+const ready=fetch(API+'/rest/v1/site_products?select=*&active=eq.true&order=id',{headers:{apikey:KEY}})
+ .then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{if(d.length){items=d;render();cart.forEach(l=>l.p=items.find(p=>p.code===l.p.code)||l.p);draw()}}).catch(e=>console.warn('catalogue',e));
+document.addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openProduct(items.find(p=>p.code===c.dataset.code))});
+function openProduct(p){
+ const colors=p.colors.length?`<label>اللون<select id="color">${p.colors.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>`:'';
+ $('#pm').innerHTML=`<div><img class="main" src="${esc(p.images[0]||'img/logo.svg')}" alt="${esc(p.name)}"><div class="thumbs">${p.images.length>1?p.images.map(s=>`<img src="${esc(s)}" alt="">`).join(''):''}</div></div>
+ <div><h2>${esc(p.name)}</h2><div class="price">${money(p.price)}</div><p>${esc(p.description)}</p>${p.size?`<p><b>المقاس التقريبي:</b> ${esc(p.size)}</p>`:''}
+ <div class="opts">${colors}<label>الكمية<input id="qty" type="number" min="1" max="50" value="1"></label></div>
+ <button class="btn" id="add">ضيف للطلب</button></div>`;
+ $('#pm .thumbs').onclick=e=>{if(e.target.tagName==='IMG')$('#pm .main').src=e.target.src};
+ $('#add').onclick=()=>{const q=Math.max(1,Math.min(50,parseInt($('#qty').value)||1)),col=$('#color')?.value||'';
+  const f=cart.find(l=>l.p.code===p.code&&l.col===col);f?f.q=Math.min(50,f.q+q):cart.push({p,q,col});$('#product').close();draw()};
+ $('#product').showModal()}
+const sum=()=>cart.reduce((a,l)=>a+l.p.price*l.q,0);
+function draw(){
+ const n=cart.reduce((a,l)=>a+l.q,0);
+ $('#bag').hidden=!n;$('#bag').textContent=`طلباتك (${n})`;$('#badge').hidden=!n;$('#badge').textContent=n;
+ $('#cartBtn').setAttribute('aria-label',`طلباتك (${n})`);
+ $('#lines').innerHTML=cart.length?cart.map((l,i)=>`<div class="line"><img src="${esc(l.p.images[0]||'img/logo.svg')}" alt=""><span>${esc(l.p.name)}${l.col?' - '+esc(l.col):''}<small>${money(l.p.price)} للقطعة</small>
+ <div class="qty"><button type="button" data-i="${i}" data-d="-1" aria-label="قلّل">−</button><i>${l.q}</i><button type="button" data-i="${i}" data-d="1" aria-label="زوّد">+</button></div></span><b>${money(l.p.price*l.q)}</b></div>`).join('')
+  +`<div class="total"><span>الإجمالي</span><span>${money(sum())}</span></div>`:'<p>لسه مفيش طلبات.</p>';
+ $('#total2').textContent=money(sum());
+ if($('#order').hidden===false&&!cart.length)step('summary');else $('#buy').hidden=!cart.length||$('#summary').hidden}
+function step(s){
+ $('#summary').hidden=s!=='summary';$('#order').hidden=s!=='form';$('#done').hidden=s!=='done';
+ $('#buy').hidden=s!=='summary'||!cart.length;$('#more').hidden=false;
+ $('#cartTitle').textContent=s==='form'?'بياناتك':'طلباتك';$('#cart').scrollTop=0}
+$('#lines').onclick=e=>{const b=e.target.closest('button[data-d]');if(!b)return;
+ const l=cart[+b.dataset.i];l.q=Math.min(50,l.q+ +b.dataset.d);if(l.q<1)cart.splice(+b.dataset.i,1);draw()};
+const openCart=()=>{draw();step('summary');$('#nav').classList.remove('open');$('#cart').showModal()};
+$('#bag').onclick=$('#cartBtn').onclick=openCart;
+$('#buy').onclick=()=>step('form');
+$('#back').onclick=()=>step('summary');
+$('#more').onclick=()=>$('#cart').close();
+$('#cart').onclick=e=>{if(e.target===$('#cart'))$('#cart').close()};
+document.querySelectorAll('dialog .x').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('#menu').onclick=()=>$('#nav').classList.toggle('open');
+$('#nav').onclick=()=>$('#nav').classList.remove('open');
+
+/* motion */
+addEventListener('scroll',()=>$('header').classList.toggle('scrolled',scrollY>30),{passive:true});
+if('IntersectionObserver' in window){
+ show=new IntersectionObserver(es=>es.filter(e=>e.isIntersecting).forEach((e,i)=>{setTimeout(()=>e.target.classList.remove('rv'),i*90);show.unobserve(e.target)}),{threshold:.1});
+ reveal();
+ const act=new IntersectionObserver(es=>es.forEach(e=>document.querySelectorAll('nav a[href="#'+e.target.id+'"]').forEach(a=>a.classList.toggle('active',e.isIntersecting))),{rootMargin:'-40% 0px -55%'});
+ ['top8','design','about'].forEach(id=>act.observe(document.getElementById(id)))}
+
+/* forms (demo: nothing is sent) */
+'القاهرة,الجيزة,القليوبية,الإسكندرية,البحيرة,مطروح,كفر الشيخ,الدقهلية,دمياط,الغربية,المنوفية,الشرقية,بورسعيد,الإسماعيلية,السويس,شمال سيناء,جنوب سيناء,البحر الأحمر,الفيوم,بني سويف,المنيا,أسيوط,سوهاج,قنا,الأقصر,أسوان,الوادي الجديد'.split(',').forEach(g=>$('#order').gov.add(new Option(g)));
+const digits=s=>s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s|-/g,'');
+function check(f,need){
+ const err=f.querySelector('.err');err.textContent='';
+ for(const [k,m] of need){if(!f.elements[k].value.trim()){err.textContent=m;f.elements[k].focus();return false}}
+ if(!/^01[0125]\d{8}$/.test(digits(f.elements.phone.value))){err.textContent='رقم الموبايل لازم 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015';f.elements.phone.focus();return false}
+ return true}
+async function send(f,body){
+ const err=f.querySelector('.err'),b=f.querySelector('button.btn:not(.alt)'),label=b.textContent;
+ b.disabled=true;b.textContent='بنبعت...';err.textContent='';
+ try{const r=await fetch(API+'/functions/v1/site-submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||'');return d}
+ catch(e){err.textContent=/[\u0600-\u06ff]/.test(e.message)?e.message:'ما اتبعتش، اتأكد من النت وجرب تاني أو كلمنا على واتساب.';return null}
+ finally{b.disabled=false;b.textContent=label}}
+$('#order').onsubmit=async e=>{e.preventDefault();const f=e.target;
+ if(!cart.length||!check(f,[['name','اكتب اسمك'],['phone','اكتب رقمك'],['gov','اختار المحافظة'],['address','اكتب العنوان']]))return;
+ const x=f.elements,d=await send(f,{type:'order',name:x.name.value,phone:x.phone.value,gov:x.gov.value,address:x.address.value,notes:x.notes.value,website:x.website.value,items:cart.map(l=>({code:l.p.code,qty:l.q,color:l.col}))});
+ if(!d)return;
+ $('#done').textContent='تم استلام طلبك. رقم الطلب: '+d.codes.join('، ')+'. هنكلمك للتأكيد.';
+ f.reset();step('done');cart.length=0;draw()};
+let pics=[];
+function previews(){$('#previews').innerHTML=pics.map((p,i)=>`<div><img src="${p.u}" alt=""><button type="button" data-i="${i}" aria-label="شيل">×</button></div>`).join('')}
+const shrink=file=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{const k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};i.onerror=no;i.src=u});
+$('#files').onchange=async e=>{const list=[...e.target.files];e.target.value='';
+ for(const f of list)if(pics.length<5&&f.type.startsWith('image/')){try{const u=await shrink(f);if(pics.length<5)pics.push({u});previews()}catch{$('#custom .err').textContent='في صورة مش قادرين نقراها، جرب صورة تانية.'}}};
+$('#previews').onclick=e=>{if(e.target.dataset.i){pics.splice(+e.target.dataset.i,1);previews()}};
+$('#custom').onsubmit=async e=>{e.preventDefault();const f=e.target;
+ if(!check(f,[['name','اكتب اسمك'],['phone','اكتب رقمك'],['idea','اكتب فكرتك']]))return;
+ const x=f.elements,d=await send(f,{type:'design',name:x.name.value,phone:x.phone.value,idea:x.idea.value,website:x.website.value,images:pics.map(p=>p.u)});
+ if(!d)return;
+ f.reset();pics=[];previews();f.querySelector('.err').innerHTML='<span class="msg">فكرتك وصلت، وهنكلمك على رقمك.</span>'};
+</script>
+</body></html>
