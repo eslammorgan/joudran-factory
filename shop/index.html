@@ -301,6 +301,9 @@ const cart=[];
 render();
 const ready=fetch(API+'/rest/v1/site_products?select=*&active=eq.true&order=id',{headers:{apikey:KEY}})
  .then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{if(d.length){items=d;render();cart.forEach(l=>l.p=items.find(p=>p.code===l.p.code)||l.p);draw()}}).catch(e=>console.warn('catalogue',e));
+/* direct product link: ?p=J-05 */
+const linked=(new URLSearchParams(location.search).get('p')||'').toUpperCase();
+if(linked)ready.finally(()=>{const p=items.find(x=>x.code===linked);if(p&&!$('#product').open){cat=p.category;renderAll();openProduct(p)}});
 document.addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openProduct(items.find(p=>p.code===c.dataset.code))});
 function openProduct(p){
  const colors=p.colors.length?`<label>اللون<select id="color">${p.colors.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>`:'';

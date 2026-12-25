@@ -240,6 +240,7 @@ function drawStock(){
       btn('اكتب العدد', () => { const v = prompt('العدد الموجود من '+p.code, p.qty); if (v==null) return; const n = Number(latin(v)); if (!v.trim() || !Number.isInteger(n) || n<0) return toast('اكتب رقم صحيح.'); return setQty(p,n); }, 'sec'));
     const sp = sprods.find(x => x.code === p.code);
     if (sp) { tags.append(el('span','tag',sp.category), el('span','tag '+(sp.active?'green':'red'), (sp.active?'ظاهر على الموقع — ':'مخفي من الموقع — ')+sp.price+' ج.م'));
+      if (sp.active) acts.append(btn('نسخ لينك المنتج', async () => { const link = 'https://jodran.pages.dev/?p=' + encodeURIComponent(sp.code); try { await navigator.clipboard.writeText(link); alert('اللينك اتنسخ:\n' + link); } catch { prompt('انسخ اللينك:', link); } }));
       acts.append(btn('تعديل المنتج', () => editSite(sp), 'sec'), btn(sp.active?'إخفاء من الموقع':'إظهار على الموقع', async () => { const {error} = await sb.from('site_products').update({active:!sp.active}).eq('id',sp.id); if (error) toast(error.message); await loadSite(); }, 'sec')); }
     c.append(top, tags, acts); return c;
   }));
