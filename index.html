@@ -40,7 +40,7 @@ input[type=checkbox]{width:auto;margin-inline-end:6px}
   <button>دخول</button><p id="lerr" style="color:#b3261e"></p>
 </form>
 <div id="app" hidden>
-<nav><button data-v="orders">الطلبات</button><button data-v="stock">المخزن</button><button data-v="money">الحسابات</button><button data-v="site">الموقع</button></nav>
+<nav><button data-v="orders">الطلبات</button><button data-v="stock">المخزن</button><button data-v="money">الحسابات</button><button data-v="site">التصميمات</button></nav>
 <main>
 <section id="v-orders">
   <div class="row card"><select id="filter">
@@ -68,6 +68,20 @@ input[type=checkbox]{width:auto;margin-inline-end:6px}
 </section>
 <section id="v-stock" hidden>
   <div id="summary" class="card"></div>
+  <details class="card" id="spbox"><summary id="sptitle">+ منتج جديد</summary>
+    <form id="sp">
+      <label>صور المنتج (أول صورة هي الرئيسية)<input name="files" type="file" accept="image/*" multiple></label>
+      <label>اسم المنتج<input name="name" required></label>
+      <div class="row"><label>الكود<input name="code" required></label><label>القسم<input name="category" list="cats" required></label></div>
+      <datalist id="cats"></datalist>
+      <label id="qtybox">العدد الموجود في المخزن<input name="qty" type="number" min="0" step="1" value="0"></label>
+      <label>سعر البيع (ج.م)<input name="price" type="number" min="1" step="0.01" required></label>
+      <label>المقاس<input name="size" placeholder="35 × 22 سم"></label>
+      <label>الوصف<textarea name="description"></textarea></label>
+      <label>ألوان يختار منها العميل (اختياري، بينها فاصلة)<input name="colors"></label>
+      <label><input name="featured" type="checkbox">يظهر في «أهم المنتجات» (أول ٨ بس)</label>
+      <div class="row" style="margin-top:10px"><button id="spsave">حفظ المنتج (يظهر على الموقع فورًا)</button><button type="button" class="bad" id="spcancel" hidden>إلغاء التعديل</button></div>
+    </form></details>
   <details class="card"><summary>+ تسجيل كمية في المخزن</summary>
     <form id="addp">
       <label>المنتج<select name="code" required></select></label>
@@ -92,22 +106,8 @@ input[type=checkbox]{width:auto;margin-inline-end:6px}
   <div id="alist"></div>
 </section>
 <section id="v-site" hidden>
-  <div class="card"><b>طلبات «صمّم قطعتك»</b><p class="muted">طلبات المنتجات الجاهزة من الموقع بتظهر في تبويب «الطلبات».</p></div>
+  <div class="card"><b>طلبات «صمّم قطعتك»</b><p class="muted">أفكار العملاء من الموقع. طلبات المنتجات الجاهزة بتظهر في تبويب «الطلبات».</p></div>
   <div id="reqs"></div>
-  <details class="card" id="spbox"><summary id="sptitle">+ منتج جديد على الموقع</summary>
-    <form id="sp">
-      <label>صور المنتج (أول صورة هي الرئيسية)<input name="files" type="file" accept="image/*" multiple></label>
-      <label>اسم المنتج<input name="name" required></label>
-      <div class="row"><label>الكود<input name="code" required></label><label>القسم<input name="category" list="cats" required></label></div>
-      <datalist id="cats"></datalist>
-      <label>سعر البيع (ج.م)<input name="price" type="number" min="1" step="0.01" required></label>
-      <label>المقاس<input name="size" placeholder="35 × 22 سم"></label>
-      <label>الوصف<textarea name="description"></textarea></label>
-      <label>ألوان يختار منها العميل (اختياري، بينها فاصلة)<input name="colors"></label>
-      <label><input name="featured" type="checkbox">يظهر في «أهم المنتجات» (أول ٨ بس)</label>
-      <div class="row" style="margin-top:10px"><button id="spsave">حفظ ونشر على الموقع</button><button type="button" class="bad" id="spcancel" hidden>إلغاء التعديل</button></div>
-    </form></details>
-  <div id="splist"></div>
 </section>
 </main>
 </div>
@@ -178,19 +178,11 @@ function drawSite(){
     return c; }));
   if (!reqs.length) $('reqs').append(el('p','muted','مفيش طلبات تصميم لسه.'));
   $('cats').replaceChildren(...[...new Set(['رمضان', ...sprods.map(p => p.category)])].map(c => new Option(c)));
-  $('splist').replaceChildren(...sprods.map(p => {
-    const c = el('article','card'), th = el('div','thumbs'); th.append(...p.images.slice(0,4).map(pic));
-    const tags = el('div','tags'); tags.append(el('span','tag',p.category));
-    if (p.featured_rank) tags.append(el('span','tag warn','أهم المنتجات'));
-    tags.append(el('span','tag '+(p.active?'green':'red'), p.active?'ظاهر على الموقع':'مخفي'));
-    const acts = el('div','row');
-    acts.append(btn('تعديل', () => editSite(p), 'sec'), btn(p.active?'إخفاء من الموقع':'إظهار على الموقع', async () => { const {error} = await sb.from('site_products').update({active:!p.active}).eq('id',p.id); if (error) toast(error.message); await loadSite(); }, p.active?'bad':''));
-    c.append(el('b',null,p.code+' — '+p.name+' — '+money(p.price)), th, tags, acts); return c; }));
   nextCode();
 }
 function nextCode(){ if (spEditing || SP.code.value) return; const n = Math.max(0, ...sprods.map(p => Number((p.code.match(/^J-(\d+)$/)||[])[1]||0))) + 1; SP.code.value = 'J-' + String(n).padStart(2,'0'); }
-function resetSite(){ spEditing = null; $('sp').reset(); SP.code.readOnly = false; SP.category.value = 'رمضان'; $('sptitle').textContent = '+ منتج جديد على الموقع'; $('spcancel').hidden = true; $('spbox').open = false; nextCode(); }
-function editSite(p){ resetSite(); spEditing = p; for (const k of ['name','code','category','price','size','description']) SP[k].value = p[k]; SP.colors.value = p.colors.join('، '); SP.featured.checked = !!p.featured_rank; SP.code.readOnly = true;
+function resetSite(){ spEditing = null; $('sp').reset(); SP.code.readOnly = false; $('qtybox').hidden = false; SP.category.value = 'رمضان'; $('sptitle').textContent = '+ منتج جديد'; $('spcancel').hidden = true; $('spbox').open = false; nextCode(); }
+function editSite(p){ resetSite(); spEditing = p; for (const k of ['name','code','category','price','size','description']) SP[k].value = p[k]; SP.colors.value = p.colors.join('، '); SP.featured.checked = !!p.featured_rank; SP.code.readOnly = true; $('qtybox').hidden = true; show('stock');
   $('sptitle').textContent = 'تعديل ' + p.code + ' (سيب الصور فاضية لو مش هتغيرها)'; $('spcancel').hidden = false; $('spbox').open = true; $('spbox').scrollIntoView(); }
 const shrink = file => new Promise((ok,no) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { const k = Math.min(1, 1200/Math.max(i.width,i.height)), c = document.createElement('canvas'); c.width = Math.round(i.width*k); c.height = Math.round(i.height*k); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(i,0,0,c.width,c.height); URL.revokeObjectURL(u); c.toBlob(b => b ? ok(b) : no(), 'image/jpeg', .85); }; i.onerror = no; i.src = u; });
 $('spcancel').onclick = resetSite;
@@ -208,6 +200,8 @@ $('sp').onsubmit = async e => { e.preventDefault();
     if (images.length) o.images = images;
     const {error} = spEditing ? await sb.from('site_products').update(o).eq('id',spEditing.id) : await sb.from('site_products').insert({...o, code:c});
     if (error) throw error;
+    const qty = Number(SP.qty.value) || 0;
+    if (!spEditing && qty > 0) { const r = await sb.from('factory_products').update({qty}).eq('code',c); if (r.error) toast('المنتج اتحفظ بس العدد ما اتسجلش، سجّله من المخزن.'); }
     resetSite(); await loadSite(); await load();
   } catch (err) { toast('ما اتحفظش: ' + (err?.message || 'الصورة مش مقروءة')); }
   finally { $('spsave').disabled = false; }
@@ -244,6 +238,9 @@ function drawStock(){
     const acts = el('div','row');
     acts.append(btn('+ ١', () => setQty(p, p.qty+1)), btn('− ١', () => p.qty>0 && setQty(p, p.qty-1), 'sec'),
       btn('اكتب العدد', () => { const v = prompt('العدد الموجود من '+p.code, p.qty); if (v==null) return; const n = Number(latin(v)); if (!v.trim() || !Number.isInteger(n) || n<0) return toast('اكتب رقم صحيح.'); return setQty(p,n); }, 'sec'));
+    const sp = sprods.find(x => x.code === p.code);
+    if (sp) { tags.append(el('span','tag',sp.category), el('span','tag '+(sp.active?'green':'red'), (sp.active?'ظاهر على الموقع — ':'مخفي من الموقع — ')+sp.price+' ج.م'));
+      acts.append(btn('تعديل المنتج', () => editSite(sp), 'sec'), btn(sp.active?'إخفاء من الموقع':'إظهار على الموقع', async () => { const {error} = await sb.from('site_products').update({active:!sp.active}).eq('id',sp.id); if (error) toast(error.message); await loadSite(); }, 'sec')); }
     c.append(top, tags, acts); return c;
   }));
   if (!list.length) $('plist').append(el('p','muted','المخزن لسه فاضي. ضيف منتج.'));
